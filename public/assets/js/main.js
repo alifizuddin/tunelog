@@ -1,0 +1,1 @@
+console.log('TuneLog is ready!');
