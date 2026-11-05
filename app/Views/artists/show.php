@@ -16,7 +16,7 @@
             <?php if (!empty($artist['image'])): ?>
 
                 <img
-                    src="<?= base_url('assets/images/' . $artist['image']) ?>"
+                    src="<?= esc(preg_match('#^https?://#i', $artist['image']) ? $artist['image'] : base_url($artist['image'])) ?>"
                     alt="<?= esc($artist['name']) ?>"
                 >
 
@@ -83,8 +83,16 @@
 
                         <?php if (!empty($album['cover_image'])): ?>
 
+                            <?php
+                                $coverImage = $album['cover_image'];
+                                $coverImageSrc = preg_match('#^https?://#i', $coverImage)
+                                    ? $coverImage
+                                    : (str_starts_with($coverImage, 'assets/') || str_starts_with($coverImage, 'uploads/')
+                                        ? base_url($coverImage)
+                                        : base_url('assets/images/' . $coverImage));
+                            ?>
                             <img
-                                src="<?= base_url('assets/images/' . $album['cover_image']) ?>"
+                                src="<?= esc($coverImageSrc) ?>"
                                 alt="<?= esc($album['title']) ?>"
                                 class="album-cover-image"
                             >

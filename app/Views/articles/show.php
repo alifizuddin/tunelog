@@ -37,10 +37,16 @@
 
     <?php if (! empty($article['cover_image'])): ?>
 
+        <?php
+            $coverImage = $article['cover_image'];
+            $coverImageSrc = preg_match('#^https?://#i', $coverImage)
+                ? $coverImage
+                : base_url($coverImage);
+        ?>
         <div class="article-detail-cover">
 
             <img
-                src="<?= base_url($article['cover_image']) ?>"
+                src="<?= esc($coverImageSrc) ?>"
                 alt="<?= esc($article['title']) ?>"
             >
 

@@ -24,7 +24,7 @@
             </div>
         <?php endif; ?>
 
-        <form action="<?= base_url('admin/artists/update/' . $artist['id']) ?>" method="POST" enctype="multipart/form-data">
+        <form action="<?= base_url('admin/artists/update/' . $artist['id']) ?>" method="POST">
             <?= csrf_field() ?>
 
             <div class="admin-form-group">
@@ -50,24 +50,25 @@
             </div>
 
             <div class="admin-form-group">
-                <label for="image">ARTIST IMAGE</label>
+                <label for="image">ARTIST IMAGE URL</label>
                 <?php if (! empty($artist['image'])): ?>
                     <div style="margin-bottom: 0.75rem;">
                         <img
-                            src="<?= esc(base_url($artist['image'])) ?>"
+                            src="<?= esc(preg_match('#^https?://#i', $artist['image']) ? $artist['image'] : base_url($artist['image'])) ?>"
                             alt="<?= esc($artist['name']) ?>"
                             style="max-width: 180px; height: auto; display: block;"
                         >
-                        <small>Current image. Upload a new file to replace it.</small>
+                        <small>Current image.</small>
                     </div>
                 <?php endif; ?>
                 <input
-                    type="file"
+                    type="url"
                     id="image"
                     name="image"
-                    accept="image/*"
+                    value="<?= esc(old('image', preg_match('#^https?://#i', $artist['image'] ?? '') ? $artist['image'] : '')) ?>"
+                    placeholder="https://example.com/artist.jpg"
                 >
-                <small>Optional. Upload JPG, PNG, GIF, or WEBP.</small>
+                <small>Optional. Enter a direct image link to replace the current image.</small>
             </div>
 
             <div class="admin-form-group">

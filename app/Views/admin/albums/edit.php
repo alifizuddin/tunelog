@@ -106,7 +106,9 @@
                     id="cover_image"
                     name="cover_image"
                     value="<?= esc(old('cover_image', $album['cover_image'])) ?>"
+                    placeholder="https://example.com/album-cover.jpg"
                 >
+                <small>Optional. Enter a direct link to an image.</small>
             </div>
 
             <div class="admin-form-actions">

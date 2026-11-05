@@ -29,7 +29,7 @@
             </div>
         <?php endif; ?>
 
-        <form action="<?= base_url('admin/artists/store') ?>" method="post" enctype="multipart/form-data">
+        <form action="<?= base_url('admin/artists/store') ?>" method="post">
             <?= csrf_field() ?>
 
             <div class="admin-form-group">
@@ -55,14 +55,15 @@
             </div>
 
             <div class="admin-form-group">
-                <label for="image">ARTIST IMAGE</label>
+                <label for="image">ARTIST IMAGE URL</label>
                 <input
-                    type="file"
+                    type="url"
                     id="image"
                     name="image"
-                    accept="image/*"
+                    value="<?= esc(old('image')) ?>"
+                    placeholder="https://example.com/artist.jpg"
                 >
-                <small>Optional. Upload JPG, PNG, GIF, or WEBP.</small>
+                <small>Optional. Enter a direct link to an image.</small>
             </div>
 
             <div class="admin-form-group">

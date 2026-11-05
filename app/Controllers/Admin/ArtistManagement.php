@@ -47,7 +47,7 @@ class ArtistManagement extends BaseController
             'name'    => 'required|max_length[255]',
             'bio'     => 'permit_empty',
             'website' => 'permit_empty|valid_url',
-            'image'   => 'permit_empty|is_image[image]|mime_in[image,image/jpg,image/jpeg,image/png,image/gif,image/webp]|max_size[image,2048]',
+            'image'   => 'permit_empty|valid_url',
         ];
 
         if (!$this->validate($rules)) {
@@ -62,19 +62,8 @@ class ArtistManagement extends BaseController
             'name'    => $this->request->getPost('name'),
             'bio'     => $this->request->getPost('bio'),
             'website' => $this->request->getPost('website'),
+            'image'   => $this->request->getPost('image') ?: null,
         ];
-
-        $image = $this->request->getFile('image');
-        if ($image && $image->isValid() && !$image->hasMoved()) {
-            $uploadPath = FCPATH . 'uploads/artists';
-            if (!is_dir($uploadPath)) {
-                mkdir($uploadPath, 0775, true);
-            }
-
-            $newName = $image->getRandomName();
-            $image->move($uploadPath, $newName);
-            $data['image'] = 'uploads/artists/' . $newName;
-        }
 
         $artistModel->insert($data);
 
@@ -115,7 +104,7 @@ class ArtistManagement extends BaseController
             'name'    => 'required|max_length[255]',
             'bio'     => 'permit_empty',
             'website' => 'permit_empty|valid_url',
-            'image'   => 'permit_empty|is_image[image]|mime_in[image,image/jpg,image/jpeg,image/png,image/gif,image/webp]|max_size[image,2048]',
+            'image'   => 'permit_empty|valid_url',
         ];
 
         if (!$this->validate($rules)) {
@@ -130,24 +119,9 @@ class ArtistManagement extends BaseController
             'website' => $this->request->getPost('website'),
         ];
 
-        $image = $this->request->getFile('image');
-        if ($image && $image->isValid() && !$image->hasMoved()) {
-            $uploadPath = FCPATH . 'uploads/artists';
-            if (!is_dir($uploadPath)) {
-                mkdir($uploadPath, 0775, true);
-            }
-
-            $newName = $image->getRandomName();
-            $image->move($uploadPath, $newName);
-            $data['image'] = 'uploads/artists/' . $newName;
-
-            $oldImage = $artist['image'] ?? null;
-            if (!empty($oldImage) && str_starts_with($oldImage, 'uploads/artists/')) {
-                $oldPath = FCPATH . $oldImage;
-                if (is_file($oldPath)) {
-                    @unlink($oldPath);
-                }
-            }
+        $imageUrl = trim((string) $this->request->getPost('image'));
+        if ($imageUrl !== '') {
+            $data['image'] = $imageUrl;
         }
 
         $artistModel->update($id, $data);

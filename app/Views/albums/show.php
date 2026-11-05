@@ -14,8 +14,16 @@
         <!-- Album Artwork -->
         <div class="album-detail-artwork">
             <?php if (!empty($album['cover_image'])): ?>
+                <?php
+                    $coverImage = $album['cover_image'];
+                    $coverImageSrc = preg_match('#^https?://#i', $coverImage)
+                        ? $coverImage
+                        : (str_starts_with($coverImage, 'assets/') || str_starts_with($coverImage, 'uploads/')
+                            ? base_url($coverImage)
+                            : base_url('assets/images/' . $coverImage));
+                ?>
                 <img
-                    src="<?= base_url('assets/images/' . $album['cover_image']) ?>"
+                    src="<?= esc($coverImageSrc) ?>"
                     alt="<?= esc($album['title']) ?> album cover"
                 >
             <?php else: ?>

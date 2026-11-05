@@ -67,12 +67,13 @@
             <div class="admin-form-group">
                 <label for="cover_image">COVER IMAGE URL</label>
                 <input
-                    type="text"
+                    type="url"
                     id="cover_image"
                     name="cover_image"
                     value="<?= esc(old('cover_image')) ?>"
                     placeholder="https://example.com/image.jpg"
                 >
+                <small>Optional. Enter a direct link to an image.</small>
             </div>
 
             <div class="admin-form-group">

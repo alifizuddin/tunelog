@@ -14,8 +14,14 @@
 
             <?php if (! empty($review['cover_image'])): ?>
 
+                <?php
+                    $coverImage = $review['cover_image'];
+                    $coverImageSrc = preg_match('#^https?://#i', $coverImage)
+                        ? $coverImage
+                        : base_url($coverImage);
+                ?>
                 <img
-                    src="<?= base_url($review['cover_image']) ?>"
+                    src="<?= esc($coverImageSrc) ?>"
                     alt="<?= esc($review['album_title']) ?> album artwork"
                 >
 

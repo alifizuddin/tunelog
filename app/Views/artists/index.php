@@ -27,7 +27,7 @@
                         <?php if (!empty($artist['image'])): ?>
 
                             <img
-                                src="<?= base_url('assets/images/' . $artist['image']) ?>"
+                                src="<?= esc(preg_match('#^https?://#i', $artist['image']) ? $artist['image'] : base_url($artist['image'])) ?>"
                                 alt="<?= esc($artist['name']) ?>"
                             >
 
