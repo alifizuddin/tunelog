@@ -6,11 +6,19 @@ use RuntimeException;
 
 class SpotifyClient
 {
+    private ?string $cachedAccessToken = null;
+    private ?int $tokenExpiry = null;
+
     /**
      * Request an application access token from Spotify.
      */
     public function getAccessToken(): string
     {
+        // Return cached token if still valid (with a 60-second safety buffer).
+        if ($this->cachedAccessToken !== null && $this->tokenExpiry !== null && time() < $this->tokenExpiry - 60) {
+            return $this->cachedAccessToken;
+        }
+
         $clientId = env('SPOTIFY_CLIENT_ID');
         $clientSecret = env('SPOTIFY_CLIENT_SECRET');
 
@@ -56,7 +64,12 @@ class SpotifyClient
             );
         }
 
-        return $result['access_token'];
+        // Cache the token and its expiry (Spotify returns expires_in seconds).
+        $this->cachedAccessToken = $result['access_token'];
+        $expiresIn = (int) ($result['expires_in'] ?? 3600);
+        $this->tokenExpiry = time() + max($expiresIn, 60);
+
+        return $this->cachedAccessToken;
     }
     
 /**
