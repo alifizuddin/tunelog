@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\ReviewModel;
+use App\Models\TrackModel;
 
 class ReviewController extends BaseController
 {
@@ -15,7 +16,11 @@ class ReviewController extends BaseController
 
     public function index()
     {
-        $reviews = $this->reviewModel
+        // Get filter values from the URL.
+        $search = trim($this->request->getGet('search') ?? '');
+
+        // Start building the review query.
+        $builder = $this->reviewModel
             ->select([
                 'reviews.id',
                 'reviews.rating',
@@ -29,13 +34,28 @@ class ReviewController extends BaseController
             ])
             ->join('albums', 'albums.id = reviews.album_id')
             ->join('artists', 'artists.id = albums.artist_id')
-            ->where('reviews.status', 'published')
+            ->where('reviews.status', 'published');
+
+        // Search by album title or artist name.
+        if ($search !== '') {
+            $builder
+                ->groupStart()
+                ->like('albums.title', $search)
+                ->orLike('artists.name', $search)
+                ->groupEnd();
+        }
+
+        service('pager')->only(['search']);
+
+        $reviews = $builder
             ->orderBy('reviews.published_at', 'DESC')
-            ->findAll();
+            ->paginate(12, 'reviews');
 
         $data = [
             'title' => 'Album Reviews | TuneLog',
             'reviews' => $reviews,
+            'pager' => $this->reviewModel->pager,
+            'search' => $search,
         ];
 
         return view('reviews/index', $data);
@@ -49,6 +69,7 @@ class ReviewController extends BaseController
                 'reviews.verdict',
                 'reviews.content',
                 'reviews.published_at',
+                'albums.id AS album_id',
                 'albums.title AS album_title',
                 'albums.slug AS album_slug',
                 'albums.release_date',
@@ -65,6 +86,10 @@ class ReviewController extends BaseController
         if (!$review) {
             throw new \CodeIgniter\Exceptions\PageNotFoundException("Review for album with slug '$slug' not found.");
         }
+
+        // Fetch tracks for this album, if any have been stored.
+        $trackModel = new TrackModel();
+        $tracks = $trackModel->getByAlbum((int) $review['album_id']);
 
         $allReviews = $this->reviewModel
             ->select([
@@ -87,6 +112,7 @@ class ReviewController extends BaseController
         $data = [
             'title' => esc($review['album_title']) . ' Review | TuneLog',
             'review' => $review,
+            'tracks' => $tracks,
             'randomReviews' => $randomReviews,
         ];
 

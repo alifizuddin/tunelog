@@ -23,6 +23,9 @@
                 <img
                     src="<?= esc($coverImageSrc) ?>"
                     alt="<?= esc($review['album_title']) ?> album artwork"
+                    width="400"
+                    height="400"
+                    loading="lazy"
                 >
 
             <?php else: ?>
@@ -69,25 +72,74 @@
 
     </section>
 
-    <section class="review-show-content">
-        <section class="review-detail-content">
-            <div class="review-meta">
-                <span>THE REVIEW</span>
+    <?php if (!empty($tracks)): ?>
+        <!-- Tracklist and review body side by side below header -->
+        <div class="review-detail-row" style="display: flex; gap: 2rem;">
+            <!-- Tracklist container on left -->
+            <section class="review-tracklist-section" style="flex: 0 0 500px; width: 500px;">
+                <div class="review-body-container">
+                    <section class="review-detail-content">
+                        <span class="content-label">TRACKLIST</span>
+                        <h3><?= count($tracks) ?> Tracks</h3>
+                        <ol class="review-tracklist-items">
+                        <?php foreach ($tracks as $track): ?>
+                            <li>
+                                <span class="review-track-number"><?= (int) $track['track_number'] ?></span>
+                                <span class="review-track-name"><?= esc($track['name']) ?></span>
+                                <span class="review-track-duration">
+                                    <?= $track['duration_ms'] ? gmdate('i:s', $track['duration_ms'] / 1000) : '–' ?>
+                                </span>
+                            </li>
+                        <?php endforeach; ?>
+                    </ol>
+                    </section>
+                </div>
+            </section>
+            <!-- Review body container on right -->
+            <section class="review-body-section">
+                <div class="review-body-container">
+                    <section class="review-detail-content">
+                    <div class="review-meta">
+                        <span>THE REVIEW</span>
 
-                <?php if (! empty($review['published_at'])): ?>
-                    <span>
-                        PUBLISHED
-                        <?= date('d M Y', strtotime($review['published_at'])) ?>
-                    </span>
-                <?php endif; ?>
-            </div>
+                        <?php if (! empty($review['published_at'])): ?>
+                            <span>
+                                PUBLISHED
+                                <?= date('d M Y', strtotime($review['published_at'])) ?>
+                            </span>
+                        <?php endif; ?>
+                    </div>
 
-            <div class="review-body">
-                <?= nl2br(esc($review['content'])) ?>
+                    <div class="review-body">
+                        <?= nl2br(esc($review['content'])) ?>
+                    </div>
+                </section>
+                </div>
+            </section>
+        </div>
+    <?php else: ?>
+        <!-- If no tracks, just the review body full width -->
+        <section class="review-body-section">
+            <div class="review-body-container">
+                <section class="review-detail-content">
+                <div class="review-meta">
+                    <span>THE REVIEW</span>
+
+                    <?php if (! empty($review['published_at'])): ?>
+                        <span>
+                            PUBLISHED
+                            <?= date('d M Y', strtotime($review['published_at'])) ?>
+                        </span>
+                    <?php endif; ?>
+                </div>
+
+                <div class="review-body">
+                    <?= nl2br(esc($review['content'])) ?>
+                </div>
+            </section>
             </div>
         </section>
-
-    </section>
+    <?php endif; ?>
 
     <?php if (!empty($randomReviews)): ?>
         <section class="review-recommendations">

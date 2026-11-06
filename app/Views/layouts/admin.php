@@ -12,6 +12,8 @@
 
 <body class="admin-dashboard-body">
 
+    <a href="#admin-main-content" class="skip-to-content">Skip to content</a>
+
     <div class="admin-layout">
 
         <!-- Sidebar -->
@@ -69,7 +71,9 @@
             </header>
 
             <!-- Dynamic Page Content -->
-            <?= $this->renderSection('content') ?>
+            <main class="admin-main" id="admin-main-content">
+                <?= $this->renderSection('content') ?>
+            </main>
 
             <footer class="admin-footer">
                 TUNELOG ADMIN PANEL © <?= date('Y') ?>

@@ -57,6 +57,9 @@
                             class="article-cover-image"
                             src="<?= esc($coverImageSrc) ?>"
                             alt="<?= esc($article['title']) ?>"
+                            width="640"
+                            height="360"
+                            loading="lazy"
                         >
 
                     <?php else: ?>

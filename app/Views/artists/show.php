@@ -18,6 +18,9 @@
                 <img
                     src="<?= esc(preg_match('#^https?://#i', $artist['image']) ? $artist['image'] : base_url($artist['image'])) ?>"
                     alt="<?= esc($artist['name']) ?>"
+                    width="400"
+                    height="400"
+                    loading="lazy"
                 >
 
             <?php else: ?>
@@ -95,6 +98,9 @@
                                 src="<?= esc($coverImageSrc) ?>"
                                 alt="<?= esc($album['title']) ?>"
                                 class="album-cover-image"
+                                width="400"
+                                height="400"
+                                loading="lazy"
                             >
 
                         <?php else: ?>

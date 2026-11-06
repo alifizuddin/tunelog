@@ -56,6 +56,9 @@
                         <img
                             src="<?= esc(preg_match('#^https?://#i', $artist['image']) ? $artist['image'] : base_url($artist['image'])) ?>"
                             alt="<?= esc($artist['name']) ?>"
+                            width="400"
+                            height="400"
+                            loading="lazy"
                             style="max-width: 180px; height: auto; display: block;"
                         >
                         <small>Current image.</small>

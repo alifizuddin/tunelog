@@ -14,8 +14,36 @@
     </p>
 
     <div class="archive-count">
-        <?= count($reviews) ?> REVIEWS PUBLISHED
+        <?= $pager->getTotal('reviews') ?> REVIEWS PUBLISHED
     </div>
+
+    <?php if ($search !== ''): ?>
+        <p class="filter-result-count">
+            SEARCH RESULTS FOR "<?= esc($search) ?>"
+        </p>
+    <?php endif; ?>
+
+</section>
+
+<!-- Review search -->
+
+<section class="review-search">
+    <form action="<?= base_url('reviews') ?>" method="GET">
+        <div class="filter-search">
+            <input
+                type="text"
+                name="search"
+                placeholder="Search album or artist..."
+                value="<?= esc($search) ?>"
+            >
+        </div>
+        <button type="submit" class="brutal-button">
+            SEARCH
+        </button>
+        <a href="<?= base_url('reviews') ?>" class="clear-filter">
+            CLEAR
+        </a>
+    </form>
 </section>
 
 <section class="archive-content">
@@ -56,6 +84,9 @@
                             class="album-artwork-image"
                             src="<?= esc($coverImageSrc) ?>"
                             alt="<?= esc($review['album_title']) ?> album artwork"
+                            width="400"
+                            height="400"
+                            loading="lazy"
                         >
 
                     <?php else: ?>
@@ -92,6 +123,12 @@
             <?php endforeach; ?>
 
         </div>
+
+        <?php if ($pager->getPageCount('reviews') > 1): ?>
+            <div class="review-pagination">
+                <?= $pager->links('reviews') ?>
+            </div>
+        <?php endif; ?>
 
     <?php endif; ?>
 

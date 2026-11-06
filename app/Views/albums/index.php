@@ -129,6 +129,9 @@
                             class="album-cover-image"
                             src="<?= esc($coverImageSrc) ?>"
                             alt="<?= esc($album['title']) ?> album artwork"
+                            width="400"
+                            height="400"
+                            loading="lazy"
                         >
 
                     <?php else: ?>

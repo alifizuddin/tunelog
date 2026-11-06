@@ -11,6 +11,8 @@
 
 <body>
 
+    <a href="#main-content" class="skip-to-content">Skip to content</a>
+
     <header>
         <div class="container navbar">
             <a href="<?= base_url('/') ?>" class="logo">
@@ -31,7 +33,7 @@
     </header>
 
     <main>
-        <div class="container">
+        <div class="container" id="main-content">
             <?= $this->renderSection('content') ?>
         </div>
     </main>

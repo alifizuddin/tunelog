@@ -19,6 +19,7 @@ class AlbumModel extends Model
         'release_date',
         'cover_image',
         'label',
+        'spotify_album_id',
     ];
 
     protected $useTimestamps = true;

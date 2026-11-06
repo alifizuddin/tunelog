@@ -219,6 +219,12 @@ useButton.addEventListener('click', () => {
         coverImageField.value = album.image;
     }
 
+    // Store the Spotify album ID so tracks can be fetched on save.
+    const spotifyAlbumIdField = document.getElementById('spotify-album-id');
+    if (spotifyAlbumIdField && album.id) {
+        spotifyAlbumIdField.value = album.id;
+    }
+
     // Match the Spotify artist with an existing TuneLog artist.
     let artistMatched = false;
     let artistLink = null;

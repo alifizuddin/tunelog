@@ -34,6 +34,7 @@ $routes->group('admin', function ($routes) {
         $routes->get('albums/edit/(:num)', 'Admin\AlbumManagement::edit/$1');
         $routes->post('albums/update/(:num)', 'Admin\AlbumManagement::update/$1');
         $routes->post('albums/delete/(:num)', 'Admin\AlbumManagement::delete/$1');
+        $routes->post('albums/backfill/(:num)', 'Admin\AlbumManagement::backfill/$1');
         $routes->get('reviews', 'Admin\ReviewManagement::index');
         $routes->get('reviews/create', 'Admin\ReviewManagement::create');
         $routes->post('reviews/store', 'Admin\ReviewManagement::store');

@@ -38,40 +38,40 @@
         <span>01 / FEATURED</span>
     </div>
 
+    <?php if ($featuredReview): ?>
     <article class="featured-card">
 
         <div class="featured-artwork">
-            <span>RADIOHEAD</span>
-            <h3>IN<br>RAINBOWS</h3>
-            <span>2007 · XL RECORDINGS</span>
+            <span><?= esc($featuredReview['artist_name']) ?></span>
+            <h3><?= esc($featuredReview['album_title']) ?></h3>
+            <span><?= $featuredReview['release_date'] ?> · <?= esc($featuredReview['label'] ?? 'XL RECORDINGS') ?></span>
         </div>
 
         <div class="featured-content">
             <span class="content-label">ALBUM REVIEW</span>
 
-            <h2>In Rainbows</h2>
+            <h2><?= esc($featuredReview['album_title']) ?></h2>
 
-            <p class="artist-name">Radiohead · 2007</p>
+            <p class="artist-name"><?= esc($featuredReview['artist_name']) ?> · <?= $featuredReview['release_date'] ?></p>
 
             <p>
-                A beautifully constructed record that
-                balances intimacy, experimentation
-                and emotional depth.
+                <?= esc($featuredReview['verdict']) ?>
             </p>
 
             <div class="featured-footer">
                 <div class="rating-box">
-                    <strong>9.5</strong>
+                    <strong><?= $featuredReview['rating'] ?></strong>
                     <span>/10</span>
                 </div>
 
-                <a href="#" class="text-link-brutal">
+                <a href="<?= base_url('reviews/' . $featuredReview['album_slug']) ?>" class="text-link-brutal">
                     READ REVIEW ↗
                 </a>
             </div>
         </div>
 
     </article>
+    <?php endif ?>
 
 </section>
 
@@ -88,31 +88,22 @@
 
     <div class="review-grid">
 
+        <?php if (!empty($latestReviews)): ?>
+        <?php foreach ($latestReviews as $review): ?>
         <article class="review-card">
             <div class="album-artwork artwork-yellow">
-                <span>TPAB</span>
+                <span><?= esc($review['artist_name']) ?></span>
             </div>
 
             <div class="review-card-info">
-                <span class="content-label">HIP-HOP</span>
-                <h3>To Pimp a Butterfly</h3>
-                <p>Kendrick Lamar · 2015</p>
-                <strong>10.0</strong>
+                <span class="content-label">ALBUM REVIEW</span>
+                <h3><?= esc($review['album_title']) ?></h3>
+                <p><?= esc($review['artist_name']) ?> · <?= $review['release_date'] ?></p>
+                <strong><?= $review['rating'] ?></strong>
             </div>
         </article>
-
-        <article class="review-card">
-            <div class="album-artwork artwork-pink">
-                <span>DISCOVERY</span>
-            </div>
-
-            <div class="review-card-info">
-                <span class="content-label">ELECTRONIC</span>
-                <h3>Discovery</h3>
-                <p>Daft Punk · 2001</p>
-                <strong>9.0</strong>
-            </div>
-        </article>
+        <?php endforeach; ?>
+        <?php endif; ?>
 
     </div>
 

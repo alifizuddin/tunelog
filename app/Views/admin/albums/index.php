@@ -75,6 +75,16 @@
                                         <button type="submit" class="table-action-delete">
                                             DELETE
                                         </button>
+                                    </form>
+
+                                    <?php if (empty($album['spotify_album_id'])): ?>
+                                        <form action="<?= base_url('admin/albums/backfill/' . $album['id']) ?>" method="post" style="display:inline;">
+                                            <?= csrf_field() ?>
+                                            <button type="submit" class="table-action-edit" onclick="return confirm('Backfill Spotify ID and tracks for this album?');">
+                                                BACKFILL
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>

@@ -71,6 +71,8 @@
 
 <?= csrf_field() ?>
 
+            <input type="hidden" name="spotify_album_id" id="spotify-album-id">
+
             <!-- Album Title -->
             <div class="admin-form-group">
                 <label for="title">ALBUM TITLE</label>
@@ -100,7 +102,7 @@
 
                 </select>
                 <small>
-                    After adding an artist in another tab, use
+                    After adding an artist, use
                     <button type="button" id="refresh-artists-button" class="admin-inline-link-btn">REFRESH ARTIST LIST</button>
                     or reload this page.
                 </small>

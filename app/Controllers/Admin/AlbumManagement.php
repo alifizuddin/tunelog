@@ -6,6 +6,8 @@ use App\Controllers\BaseController;
 use App\Models\AlbumModel;
 use App\Models\ArtistModel;
 use App\Models\GenreModel;
+use App\Models\TrackModel;
+use App\Libraries\SpotifyClient;
 
 class AlbumManagement extends BaseController
 {
@@ -132,6 +134,7 @@ public function store()
         'release_date' => $this->request->getPost('release_date') ?: null,
         'label' => trim($this->request->getPost('label')) ?: null,
         'cover_image' => trim($this->request->getPost('cover_image')) ?: null,
+        'spotify_album_id' => trim((string) $this->request->getPost('spotify_album_id')) ?: null,
     ];
 
     // Save album and genre relationships together.
@@ -172,6 +175,21 @@ public function store()
     }
 
     $db->transCommit();
+
+    // Fetch and store tracks from Spotify (non-fatal if it fails).
+    $spotifyAlbumId = $albumData['spotify_album_id'];
+    if (!empty($spotifyAlbumId)) {
+        try {
+            $spotify = new SpotifyClient();
+            $tracks = $spotify->getAlbumTracks($spotifyAlbumId);
+            $this->_persistTracks((int) $albumId, $tracks);
+        } catch (\Throwable $e) {
+            log_message(
+                'error',
+                'Failed to fetch tracks for album ' . $albumId . ': ' . $e->getMessage()
+            );
+        }
+    }
 
     return redirect()->to('/admin/albums')
         ->with('success', 'Album successfully created!');
@@ -282,10 +300,30 @@ public function update($id)
         'release_date' => $this->request->getPost('release_date') ?: null,
         'label' => trim($this->request->getPost('label')) ?: null,
         'cover_image' => trim($this->request->getPost('cover_image')) ?: null,
+        'spotify_album_id' => trim((string) $this->request->getPost('spotify_album_id')) ?: null,
     ];
 
     // Start database transaction
     $db->transBegin();
+
+    // Fetch tracks from Spotify if a Spotify album ID is provided.
+    // If fetching fails, existing tracks are left untouched.
+    $spotifyAlbumId = $albumData['spotify_album_id'];
+    $tracksFetched = false;
+    $tracks = [];
+
+    if (!empty($spotifyAlbumId)) {
+        try {
+            $spotify = new SpotifyClient();
+            $tracks = $spotify->getAlbumTracks($spotifyAlbumId);
+            $tracksFetched = true;
+        } catch (\Throwable $e) {
+            log_message(
+                'error',
+                'Failed to fetch tracks for album ' . $id . ': ' . $e->getMessage()
+            );
+        }
+    }
 
     // Update the album
     if (!$albumModel->update($id, $albumData)) {
@@ -313,6 +351,30 @@ public function update($id)
         }
 
         $db->table('album_genres')->insertBatch($genreRows);
+    }
+
+    // Replace tracks if they were successfully fetched.
+    if ($tracksFetched) {
+        $db->table('tracks')
+            ->where('album_id', $id)
+            ->delete();
+
+        if (!empty($tracks)) {
+            $trackRows = [];
+
+            foreach ($tracks as $track) {
+                $trackRows[] = [
+                    'album_id' => $id,
+                    'spotify_track_id' => $track['spotify_track_id'],
+                    'track_number' => $track['track_number'],
+                    'name' => $track['name'],
+                    'duration_ms' => $track['duration_ms'],
+                    'is_playable' => $track['is_playable'],
+                ];
+            }
+
+            $db->table('tracks')->insertBatch($trackRows);
+        }
     }
 
     // Check whether all database operations succeeded
@@ -353,8 +415,12 @@ public function delete($id)
             ->with('error', 'This album cannot be deleted because it has an associated review.');
     }
 
-    // Delete album and its genre relationships
+    // Delete album and its related records (tracks then genres, then the album itself)
     $db->transBegin();
+
+    $db->table('tracks')
+        ->where('album_id', $id)
+        ->delete();
 
     $db->table('album_genres')
         ->where('album_id', $id)
@@ -373,6 +439,118 @@ public function delete($id)
 
     return redirect()->to('/admin/albums')
         ->with('success', 'Album successfully deleted!');
-}
+    }
 
+    /**
+     * Backfill Spotify album ID and tracks for a single existing album.
+     */
+    public function backfill($id)
+    {
+        $db = \Config\Database::connect();
+
+        $album = $db->table('albums')
+            ->select('albums.*, artists.name AS artist_name')
+            ->join('artists', 'artists.id = albums.artist_id')
+            ->where('albums.id', $id)
+            ->get()
+            ->getFirstRow('array');
+
+        if (!$album) {
+            return redirect()->to('/admin/albums')
+                ->with('error', 'Album not found.');
+        }
+
+        if (!empty($album['spotify_album_id'])) {
+            return redirect()->to('/admin/albums')
+                ->with('info', 'This album already has a Spotify album ID.');
+        }
+
+        $spotify = new SpotifyClient();
+        $query = trim($album['title'] . ' ' . $album['artist_name']);
+
+        try {
+            $results = $spotify->searchAlbums($query, 5);
+
+            if (empty($results)) {
+                return redirect()->to('/admin/albums')
+                    ->with('error', "No Spotify match found for '{$album['title']}'.");
+            }
+
+            $spotifyAlbumId = $results[0]['id'] ?? null;
+
+            if (!$spotifyAlbumId) {
+                return redirect()->to('/admin/albums')
+                    ->with('error', "No Spotify match found for '{$album['title']}'.");
+            }
+
+            $db->table('albums')
+                ->where('id', $id)
+                ->update(['spotify_album_id' => $spotifyAlbumId]);
+
+            $tracks = $spotify->getAlbumTracks($spotifyAlbumId);
+
+            $db->table('tracks')->where('album_id', $id)->delete();
+
+            if (!empty($tracks)) {
+                $trackRows = [];
+
+                foreach ($tracks as $track) {
+                    $trackRows[] = [
+                        'album_id' => $id,
+                        'spotify_track_id' => $track['spotify_track_id'],
+                        'track_number' => $track['track_number'],
+                        'name' => $track['name'],
+                        'duration_ms' => $track['duration_ms'],
+                        'is_playable' => $track['is_playable'],
+                    ];
+                }
+
+                $db->table('tracks')->insertBatch($trackRows);
+            }
+
+            return redirect()->to('/admin/albums')
+                ->with('success', "Backfilled '{$album['title']}' with {$spotifyAlbumId} and " . count($tracks) . " track(s).");
+        } catch (\Throwable $e) {
+            log_message(
+                'error',
+                'Backfill failed for album ' . $id . ': ' . $e->getMessage()
+            );
+
+            return redirect()->to('/admin/albums')
+                ->with('error', 'Backfill failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Replace all tracks for an album.
+     */
+    private function _persistTracks(int $albumId, array $tracks): void
+    {
+        $db = \Config\Database::connect();
+        $db->transBegin();
+
+        $db->table('tracks')->where('album_id', $albumId)->delete();
+
+        if (!empty($tracks)) {
+            $trackRows = [];
+
+            foreach ($tracks as $track) {
+                $trackRows[] = [
+                    'album_id' => $albumId,
+                    'spotify_track_id' => $track['spotify_track_id'],
+                    'track_number' => $track['track_number'],
+                    'name' => $track['name'],
+                    'duration_ms' => $track['duration_ms'],
+                    'is_playable' => $track['is_playable'],
+                ];
+            }
+
+            $db->table('tracks')->insertBatch($trackRows);
+        }
+        if (!$db->transStatus()) {
+            $db->transRollback();
+        } else {
+            $db->transCommit();
+        }
+    }
 }
