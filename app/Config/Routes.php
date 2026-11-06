@@ -49,6 +49,7 @@ $routes->group('admin', function ($routes) {
         $routes->get('artists', 'Admin\ArtistManagement::index');
         $routes->get('artists/create', 'Admin\ArtistManagement::create');
         $routes->post('artists/store', 'Admin\ArtistManagement::store');
+        $routes->get('artists/options', 'Admin\ArtistManagement::options');
         $routes->get('artists/edit/(:num)', 'Admin\ArtistManagement::edit/$1');
         $routes->post('artists/update/(:num)', 'Admin\ArtistManagement::update/$1');
         $routes->post('artists/delete/(:num)', 'Admin\ArtistManagement::delete/$1');
@@ -58,6 +59,8 @@ $routes->group('admin', function ($routes) {
         $routes->get('genres/edit/(:num)', 'Admin\GenreManagement::edit/$1');
         $routes->post('genres/update/(:num)', 'Admin\GenreManagement::update/$1');
         $routes->post('genres/delete/(:num)', 'Admin\GenreManagement::delete/$1');
+        $routes->get('spotify-test', 'Admin\SpotifyTest::index');
+        $routes->get('spotify/search', 'Admin\SpotifySearch::search');
     });
 });
 

@@ -59,9 +59,12 @@ class AlbumController extends BaseController
             ->where('albums.release_date <=', $year . '-12-31');
     }
 
+    service('pager')->only(['search', 'genre', 'year']);
+
     $albums = $builder
+        ->distinct()
         ->orderBy('albums.title', 'ASC')
-        ->findAll();
+        ->paginate(12, 'albums');
 
     // Retrieve available genres for the dropdown.
     $genres = $db
@@ -83,6 +86,7 @@ class AlbumController extends BaseController
     $data = [
         'title' => 'Album Archive | TuneLog',
         'albums' => $albums,
+        'pager' => $this->albumModel->pager,
         'genres' => $genres,
         'years' => $years,
         'search' => $search,

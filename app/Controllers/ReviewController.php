@@ -52,6 +52,7 @@ class ReviewController extends BaseController
                 'albums.title AS album_title',
                 'albums.slug AS album_slug',
                 'albums.release_date',
+                'albums.label',
                 'albums.cover_image',
                 'artists.name AS artist_name',
             ])
@@ -65,9 +66,28 @@ class ReviewController extends BaseController
             throw new \CodeIgniter\Exceptions\PageNotFoundException("Review for album with slug '$slug' not found.");
         }
 
+        $allReviews = $this->reviewModel
+            ->select([
+                'reviews.id',
+                'reviews.rating',
+                'reviews.verdict',
+                'albums.title AS album_title',
+                'albums.slug AS album_slug',
+                'artists.name AS artist_name',
+            ])
+            ->join('albums', 'albums.id = reviews.album_id')
+            ->join('artists', 'artists.id = albums.artist_id')
+            ->where('reviews.status', 'published')
+            ->where('reviews.id !=', $review['id'])
+            ->findAll();
+
+        shuffle($allReviews);
+        $randomReviews = array_slice($allReviews, 0, 6);
+
         $data = [
             'title' => esc($review['album_title']) . ' Review | TuneLog',
             'review' => $review,
+            'randomReviews' => $randomReviews,
         ];
 
         return view('reviews/show', $data);

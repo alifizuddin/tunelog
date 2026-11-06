@@ -31,6 +31,9 @@
 
         <form action="<?= base_url('admin/artists/store') ?>" method="post">
             <?= csrf_field() ?>
+            <?php if (!empty($fromAlbum)): ?>
+                <input type="hidden" name="from" value="album">
+            <?php endif; ?>
 
             <div class="admin-form-group">
                 <label for="name">ARTIST NAME *</label>
@@ -38,7 +41,7 @@
                     type="text"
                     id="name"
                     name="name"
-                    value="<?= esc(old('name')) ?>"
+                    value="<?= esc(old('name', $prefillName ?? '')) ?>"
                     placeholder="Enter artist or band name"
                     required
                 >

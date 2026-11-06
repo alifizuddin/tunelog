@@ -43,13 +43,14 @@
 
             <h2><?= esc($review['artist_name']) ?></h2>
 
-            <p>
+            <p class="review-album-details">
                 <?php if (! empty($review['release_date'])): ?>
                     <?= date('Y', strtotime($review['release_date'])) ?>
                 <?php endif; ?>
 
                 <?php if (! empty($review['label'])): ?>
-                    · <?= esc($review['label']) ?>
+                    <?php if (! empty($review['release_date'])): ?> · <?php endif; ?>
+                    <?= esc($review['label']) ?>
                 <?php endif; ?>
             </p>
 
@@ -68,24 +69,48 @@
 
     </section>
 
-    <section class="review-detail-content">
+    <section class="review-show-content">
+        <section class="review-detail-content">
+            <div class="review-meta">
+                <span>THE REVIEW</span>
 
-        <div class="review-meta">
-            <span>THE REVIEW</span>
+                <?php if (! empty($review['published_at'])): ?>
+                    <span>
+                        PUBLISHED
+                        <?= date('d M Y', strtotime($review['published_at'])) ?>
+                    </span>
+                <?php endif; ?>
+            </div>
 
-            <?php if (! empty($review['published_at'])): ?>
-                <span>
-                    PUBLISHED
-                    <?= date('d M Y', strtotime($review['published_at'])) ?>
-                </span>
-            <?php endif; ?>
-        </div>
-
-        <div class="review-body">
-            <?= nl2br(esc($review['content'])) ?>
-        </div>
+            <div class="review-body">
+                <?= nl2br(esc($review['content'])) ?>
+            </div>
+        </section>
 
     </section>
+
+    <?php if (!empty($randomReviews)): ?>
+        <section class="review-recommendations">
+            <span class="content-label">YOU MIGHT ALSO LIKE</span>
+            <h2>MORE REVIEWS TO EXPLORE</h2>
+
+            <div class="review-recommendation-list">
+                <?php foreach ($randomReviews as $rec): ?>
+                    <a
+                        href="<?= base_url('reviews/' . $rec['album_slug']) ?>"
+                        class="review-recommendation-card"
+                    >
+                        <span class="content-label">
+                            <?= esc($rec['verdict'] ?? 'ALBUM REVIEW') ?>
+                        </span>
+                        <h3><?= esc($rec['album_title']) ?></h3>
+                        <p><?= esc($rec['artist_name']) ?></p>
+                        <strong><?= number_format((float) $rec['rating'], 1) ?> / 10</strong>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    <?php endif; ?>
 
 </article>
 

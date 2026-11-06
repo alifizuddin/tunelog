@@ -4,6 +4,42 @@
 
 <div class="admin-page">
 
+    <div class="spotify-search-section"
+        id="spotify-search"
+        data-search-url="<?= esc(site_url('admin/spotify/search')) ?>"
+        data-create-artist-url="<?= esc(site_url('admin/artists/create')) ?>"
+        data-artists-options-url="<?= esc(site_url('admin/artists/options')) ?>">
+
+        <div class="spotify-search-heading">
+            <p class="section-label">SPOTIFY</p>
+            <h2>FIND AN ALBUM</h2>
+            <p>Search Spotify to find album information.</p>
+        </div>
+
+        <form id="spotify-search-form" class="spotify-search-form">
+            <input
+                type="text"
+                id="spotify-search-input"
+                placeholder="Search album or artist..."
+                autocomplete="off"
+                aria-label="Search Spotify albums"
+            >
+
+            <button type="submit" id="spotify-search-button" class="admin-primary-btn">
+                SEARCH SPOTIFY
+            </button>
+        </form>
+
+        <p id="spotify-search-message" aria-live="polite"></p>
+
+        <div id="spotify-search-results" class="spotify-search-results"></div>
+
+        <p class="spotify-attribution">
+            Search results and album artwork provided by Spotify.
+        </p>
+    </div>
+
+
     <div class="admin-page-header">
         <div>
             <p class="section-label">CONTENT MANAGEMENT</p>
@@ -43,6 +79,7 @@
                     type="text"
                     id="title"
                     name="title"
+                    value="<?= esc(old('title')) ?>"
                     placeholder="e.g. In Rainbows"
                     required
                 >
@@ -56,12 +93,22 @@
                     <option value="">Select an artist</option>
 
                     <?php foreach ($artists as $artist): ?>
-                        <option value="<?= esc($artist['id']) ?>">
+                        <option value="<?= esc($artist['id']) ?>" <?= (string) old('artist_id') === (string) $artist['id'] ? 'selected' : '' ?>>
                             <?= esc($artist['name']) ?>
                         </option>
                     <?php endforeach; ?>
 
                 </select>
+                <small>
+                    After adding an artist in another tab, use
+                    <button type="button" id="refresh-artists-button" class="admin-inline-link-btn">REFRESH ARTIST LIST</button>
+                    or reload this page.
+                </small>
+                <div id="artist-selection-message"
+                     class="artist-selection-notice"
+                     role="status"
+                     aria-live="polite"
+                     hidden></div>
             </div>
 
             <!-- Release Date -->
@@ -72,6 +119,7 @@
                     type="date"
                     id="release_date"
                     name="release_date"
+                    value="<?= esc(old('release_date')) ?>"
                 >
             </div>
 
@@ -83,6 +131,7 @@
                     type="text"
                     id="label"
                     name="label"
+                    value="<?= esc(old('label')) ?>"
                     placeholder="e.g. XL Recordings"
                 >
             </div>
@@ -92,6 +141,7 @@
                 <label>GENRES</label>
 
                 <div class="admin-genre-options">
+                    <?php $oldGenres = old('genres') ?? []; ?>
 
                     <?php foreach ($genres as $genre): ?>
                         <label class="admin-genre-option">
@@ -99,8 +149,8 @@
                                 type="checkbox"
                                 name="genres[]"
                                 value="<?= esc($genre['id']) ?>"
+                                <?= in_array((string) $genre['id'], array_map('strval', (array) $oldGenres), true) ? 'checked' : '' ?>
                             >
-
                             <span><?= esc($genre['name']) ?></span>
                         </label>
                     <?php endforeach; ?>
@@ -140,4 +190,5 @@
 
 </div>
 
+<script src="<?= base_url('assets/js/spotify-search.js') ?>"></script>
 <?= $this->endSection() ?>

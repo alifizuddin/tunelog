@@ -14,7 +14,7 @@
     </p>
 
     <div class="archive-count">
-        <?= count($albums) ?> ALBUMS IN THE ARCHIVE
+        <?= $pager->getTotal('albums') ?> ALBUMS IN THE ARCHIVE
     </div>
 
 </section>
@@ -83,7 +83,7 @@
     </form>
 
     <p class="filter-result-count">
-        <?= count($albums) ?> ALBUMS FOUND
+        <?= $pager->getTotal('albums') ?> ALBUMS FOUND
     </p>
 
 </section>
@@ -160,6 +160,12 @@
             <?php endforeach; ?>
 
         </div>
+
+        <?php if ($pager->getPageCount('albums') > 1): ?>
+            <div class="album-pagination">
+                <?= $pager->links('albums') ?>
+            </div>
+        <?php endif; ?>
 
     <?php endif; ?>
 

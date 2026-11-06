@@ -33,12 +33,31 @@ class ArtistManagement extends BaseController
 
     public function create()
     {
+        $name = trim((string) $this->request->getGet('name'));
+        $from = $this->request->getGet('from');
+
         $data = [
             'title' => 'Add Artist | TuneLog',
             'pageHeading' => 'ADD NEW ARTIST.',
+            'prefillName' => $name,
+            'fromAlbum' => $from === 'album',
         ];
 
         return view('admin/artists/create', $data);
+    }
+
+    public function options()
+    {
+        $artistModel = new ArtistModel();
+        $artists = $artistModel
+            ->select('id, name')
+            ->orderBy('name', 'ASC')
+            ->findAll();
+
+        return $this->response->setJSON([
+            'success' => true,
+            'artists' => $artists,
+        ]);
     }
 
     public function store()
@@ -57,15 +76,33 @@ class ArtistManagement extends BaseController
         }
 
         $artistModel = new ArtistModel();
+        $name = trim((string) $this->request->getPost('name'));
 
         $data = [
-            'name'    => $this->request->getPost('name'),
+            'name'    => $name,
+            'slug'    => $this->uniqueSlug($name),
             'bio'     => $this->request->getPost('bio'),
             'website' => $this->request->getPost('website'),
             'image'   => $this->request->getPost('image') ?: null,
         ];
 
-        $artistModel->insert($data);
+        $artistId = $artistModel->insert($data);
+
+        if ($artistId === false) {
+            return redirect()->back()
+                ->withInput()
+                ->with('errors', ['artist' => 'Unable to save the artist. Please try again.']);
+        }
+
+        if ($this->request->getPost('from') === 'album') {
+            return view('admin/artists/created_for_album', [
+                'title' => 'Artist Added | TuneLog',
+                'artist' => [
+                    'id' => $artistId,
+                    'name' => $data['name'],
+                ],
+            ]);
+        }
 
         return redirect()->to('/admin/artists')
             ->with('success', 'Artist added successfully.');
@@ -128,6 +165,28 @@ class ArtistManagement extends BaseController
 
         return redirect()->to('/admin/artists')
             ->with('success', 'Artist updated successfully.');
+    }
+
+    private function uniqueSlug(string $name): string
+    {
+        helper('url');
+
+        $baseSlug = url_title($name, '-', true);
+        if ($baseSlug === '') {
+            $baseSlug = 'artist';
+        }
+
+        $baseSlug = substr($baseSlug, 0, 240);
+        $slug = $baseSlug;
+        $suffix = 2;
+        $artists = \Config\Database::connect()->table('artists');
+
+        while ($artists->where('slug', $slug)->countAllResults() > 0) {
+            $slug = $baseSlug . '-' . $suffix;
+            $suffix++;
+        }
+
+        return $slug;
     }
 
     public function delete($id)

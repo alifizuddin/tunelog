@@ -637,7 +637,7 @@ footer {
 ================================= */
 
 .archive-header {
-    padding: 45px 0 35px;
+    padding: 20px 0 20px;
     border-bottom: 3px solid var(--black);
     margin-bottom: 35px;
 }
@@ -728,14 +728,18 @@ footer {
 
 .review-detail-header {
     display: grid;
-    grid-template-columns: minmax(250px, 0.8fr) 1.2fr;
-    gap: 40px;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(24px, 5vw, 64px);
     align-items: center;
-    padding: 25px 0 45px;
-    border-bottom: 3px solid var(--black);
+    margin: 30px 0 48px;
+    padding: clamp(22px, 5vw, 56px);
+    background: var(--cream);
+    border: 3px solid var(--black);
+    box-shadow: 8px 8px 0 var(--black);
 }
 
 .review-detail-artwork {
+    max-width: 420px;
     border: 3px solid var(--black);
     box-shadow: 8px 8px 0 var(--black);
 }
@@ -748,11 +752,12 @@ footer {
 }
 
 .review-detail-info h1 {
-    font-size: clamp(35px, 6vw, 65px);
+    font-size: clamp(36px, 6vw, 72px);
     font-weight: 900;
     line-height: 1;
-    letter-spacing: -3px;
-    margin: 18px 0 10px;
+    letter-spacing: -0.06em;
+    overflow-wrap: anywhere;
+    margin: 16px 0 12px;
 }
 
 .review-detail-info h2 {
@@ -764,6 +769,11 @@ footer {
 .review-detail-info > p {
     font-size: 13px;
     color: #666;
+}
+
+.review-detail-info .review-album-details {
+    margin: 0;
+    font-weight: 700;
 }
 
 .review-score {
@@ -792,8 +802,12 @@ footer {
 }
 
 .review-detail-content {
-    max-width: 750px;
-    margin: 55px auto 80px;
+    max-width: 860px;
+    margin: 0 auto 72px;
+    padding: clamp(22px, 5vw, 44px);
+    background: var(--white);
+    border: 3px solid var(--black);
+    box-shadow: 6px 6px 0 var(--black);
 }
 
 .review-meta {
@@ -808,8 +822,8 @@ footer {
 
 .review-body {
     padding-top: 30px;
-    font-size: 16px;
-    line-height: 2;
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    line-height: 1.9;
     white-space: normal;
 }
 
@@ -819,14 +833,19 @@ footer {
     .review-detail-header {
         grid-template-columns: 1fr;
         gap: 30px;
+        margin-top: 20px;
     }
 
     .review-detail-artwork {
-        max-width: 400px;
+        width: min(100%, 400px);
     }
 
     .review-meta {
         flex-direction: column;
+    }
+
+    .review-detail-info h1 {
+        font-size: clamp(2.5rem, 12vw, 4rem);
     }
 }
 /* =================================
@@ -1047,6 +1066,41 @@ footer {
     border: 2px solid var(--black);
     font-size: 10px;
     font-weight: 900;
+}
+
+.album-pagination {
+    margin-top: 40px;
+}
+
+.album-pagination .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    list-style: none;
+}
+
+.album-pagination .pagination a {
+    display: block;
+    min-width: 42px;
+    padding: 9px 12px;
+    border: 2px solid var(--black);
+    background: var(--white);
+    box-shadow: 3px 3px 0 var(--black);
+    color: var(--black);
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+}
+
+.album-pagination .pagination li.active a {
+    background: var(--lime);
+}
+
+.album-pagination .pagination a:hover {
+    background: var(--yellow);
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--black);
 }
 
 /* Responsive */
@@ -2239,4 +2293,345 @@ footer {
 
 .status-draft {
     background: var(--yellow);
+}
+
+/* Spotify Album Search */
+
+.spotify-search-section {
+    padding: 24px;
+    margin-bottom: 30px;
+    background: var(--cream);
+    border: 2px solid var(--black);
+    box-shadow: 5px 5px 0 var(--black);
+}
+
+.spotify-search-heading {
+    margin-bottom: 18px;
+}
+
+.spotify-search-heading h2 {
+    margin: 4px 0 8px;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 900;
+    line-height: 1.15;
+}
+
+.spotify-search-heading > p:last-child {
+    margin: 0;
+}
+
+.spotify-search-form {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    margin: 0 0 16px;
+}
+
+.spotify-search-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    background: var(--white);
+    border: 2px solid var(--black);
+    border-radius: 0;
+    font: inherit;
+    font-size: 0.95rem;
+}
+
+.spotify-search-form input:focus {
+    outline: 3px solid var(--lime);
+    outline-offset: 2px;
+}
+
+.spotify-search-form button {
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.spotify-search-form button:hover:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--black);
+}
+
+.spotify-search-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#spotify-search-message {
+    margin: 0 0 16px;
+    font-size: 0.9rem;
+    font-weight: 800;
+}
+
+#spotify-search-message:empty {
+    display: none;
+}
+
+.spotify-search-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 14px;
+}
+
+.spotify-result-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+    padding: 14px;
+    background: var(--white);
+    border: 2px solid var(--black);
+    box-shadow: 2px 2px 0 var(--black);
+}
+
+.spotify-result-card img {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    background: var(--cream);
+    border: 1px solid var(--black);
+    flex-shrink: 0;
+}
+
+.spotify-result-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.spotify-result-info h3 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    font-weight: 900;
+    line-height: 1.25;
+}
+
+.spotify-result-info p {
+    margin: 0 0 5px;
+    font-size: 0.85rem;
+}
+
+.spotify-result-link {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-decoration: underline;
+}
+
+.spotify-attribution {
+    margin: 16px 0 0;
+    font-size: 0.75rem;
+    color: #555;
+}
+
+@media (max-width: 600px) {
+    .spotify-search-section {
+        padding: 18px;
+    }
+
+    .spotify-search-form {
+        flex-direction: column;
+    }
+
+    .spotify-search-form button {
+        width: 100%;
+    }
+}
+.spotify-use-result-button {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 16px;
+    background: var(--lime);
+    color: var(--black);
+    border: 2px solid var(--black);
+    box-shadow: 3px 3px 0 var(--black);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.spotify-use-result-button:hover {
+    background: var(--yellow);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--black);
+}
+.spotify-add-artist-link {
+    display: inline-block;
+    margin-left: 6px;
+    font-weight: 700;
+    text-decoration: underline;
+    color: var(--black);
+}
+
+.spotify-add-artist-link:hover {
+    color: #555;
+}
+
+.admin-inline-link-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    color: inherit;
+    cursor: pointer;
+}
+
+.admin-inline-link-btn:hover {
+    opacity: 0.7;
+}
+
+.artist-selection-notice {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 2px solid var(--black);
+    box-shadow: 2px 2px 0 var(--black);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.artist-selection-notice[hidden] {
+    display: none;
+}
+
+.artist-selection-notice--warning {
+    background: #fff1cc;
+}
+
+.artist-selection-notice--success {
+    background: var(--lime);
+}
+
+.artist-selection-notice .spotify-add-artist-link {
+    display: inline-block;
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    background: var(--lime);
+    border: 2px solid var(--black);
+    box-shadow: 2px 2px 0 var(--black);
+    font-size: 0.8rem;
+    font-weight: 900;
+    text-decoration: none;
+}
+
+.artist-selection-notice .spotify-add-artist-link:hover {
+    background: var(--yellow);
+    color: var(--black);
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 #171717;
+}
+
+/* Review Show Page */
+
+.review-show-content {
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.review-show-content .review-body {
+    line-height: 1.9;
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+}
+
+.review-show-content .review-meta {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #171717;
+}
+
+.review-show-content .review-meta span {
+    font-size: 0.8rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.review-recommendations {
+    margin: 0 0 64px;
+    padding: 32px;
+    background: var(--pink);
+    border: 3px solid var(--black);
+    box-shadow: 6px 6px 0 var(--black);
+}
+
+.review-recommendations h2 {
+    font-size: clamp(22px, 4vw, 30px);
+    font-weight: 900;
+    margin: 0 0 20px;
+    letter-spacing: -1px;
+    text-transform: uppercase;
+}
+
+.review-recommendation-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.review-recommendation-card {
+    display: block;
+    padding: 18px;
+    background: var(--white);
+    border: 3px solid #171717;
+    box-shadow: 4px 4px 0 #171717;
+    text-decoration: none;
+    color: inherit;
+    transition: 0.15s ease;
+}
+
+.review-recommendation-card:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 8px 8px 0 #171717;
+}
+
+.review-recommendation-card .content-label {
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    display: block;
+    text-transform: uppercase;
+}
+
+.review-recommendation-card h3 {
+    font-size: 1.1rem;
+    font-weight: 900;
+    margin: 0 0 6px;
+    letter-spacing: -0.5px;
+}
+
+.review-recommendation-card p {
+    font-size: 0.85rem;
+    color: #555;
+    margin: 0 0 10px;
+}
+
+.review-recommendation-card strong {
+    font-size: 1rem;
+    font-weight: 900;
+}
+
+@media (max-width: 900px) {
+    .review-recommendation-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .review-recommendations {
+        padding: 24px;
+    }
+}
+
+@media (max-width: 600px) {
+    .review-recommendation-list {
+        grid-template-columns: 1fr;
+    }
+
+    .review-recommendations {
+        padding: 18px;
+    }
 }
