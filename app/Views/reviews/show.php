@@ -4,164 +4,164 @@
 
 <article class="review-detail">
 
-    <a href="<?= base_url('reviews') ?>" class="back-link">
-        ← BACK TO REVIEWS
-    </a>
+    <!-- Contextual Back Link -->
+    <div class="review-meta-bar">
+        <a href="<?= base_url('reviews') ?>" class="back-link">
+            ← BACK TO REVIEWS
+        </a>
+        <?php if (! empty($review['id'])): ?>
+        <span class="review-context">
+            Review #<?= (int) $review['id'] ?>
+        </span>
+        <?php endif; ?>
+    </div>
 
-    <section class="review-detail-header">
-
-        <div class="review-detail-artwork">
-
+    <!-- Split Editorial Review Header Panel -->
+    <section class="review-header-panel">
+        <div class="review-header-artwork">
             <?php if (! empty($review['cover_image'])): ?>
-
                 <?php
                     $coverImage = $review['cover_image'];
                     $coverImageSrc = preg_match('#^https?://#i', $coverImage)
                         ? $coverImage
                         : base_url($coverImage);
                 ?>
-                <img
-                    src="<?= esc($coverImageSrc) ?>"
-                    alt="<?= esc($review['album_title']) ?> album artwork"
-                    width="400"
-                    height="400"
-                    loading="lazy"
-                >
-
+                <div class="artwork-frame">
+                    <img
+                        src="<?= esc($coverImageSrc) ?>"
+                        alt="<?= esc($review['album_title']) ?> album artwork"
+                        loading="lazy"
+                    >
+                </div>
             <?php else: ?>
-
-                <div class="album-artwork artwork-yellow">
+                <div class="artwork-frame">
                     <span><?= esc($review['album_title']) ?></span>
                 </div>
-
             <?php endif; ?>
-
         </div>
 
-        <div class="review-detail-info">
-
-            <span class="content-label">TUNELOG ALBUM REVIEW</span>
-
-            <h1><?= esc($review['album_title']) ?></h1>
-
-            <h2><?= esc($review['artist_name']) ?></h2>
-
-            <p class="review-album-details">
-                <?php if (! empty($review['release_date'])): ?>
-                    <?= date('Y', strtotime($review['release_date'])) ?>
-                <?php endif; ?>
-
-                <?php if (! empty($review['label'])): ?>
-                    <?php if (! empty($review['release_date'])): ?> · <?php endif; ?>
-                    <?= esc($review['label']) ?>
-                <?php endif; ?>
-            </p>
-
-            <div class="review-score">
-                <?= number_format((float) $review['rating'], 1) ?>
-                <span>/ 10</span>
+        <div class="review-header-info">
+            <div class="review-meta-top">
+                <span class="content-label">ALBUM REVIEW</span>
+                <span class="review-released">
+                    Released
+                    <?php echo ! empty($review['release_date']) ? date('Y-m-d', strtotime($review['release_date'])) : ''; ?>
+                </span>
             </div>
 
-            <?php if (! empty($review['verdict'])): ?>
-                <div class="review-verdict">
-                    <?= esc($review['verdict']) ?>
-                </div>
+            <h1 class="review-detail-title">
+                <?= esc($review['album_title']) ?>
+            </h1>
+
+            <p class="review-detail-artist"><?= esc($review['artist_name']) ?></p>
+
+            <?php if (! empty($review['headline']) || ! empty($review['verdict'])): ?>
+            <p class="review-detail-verdict"><?= esc($review['headline'] ?: $review['verdict']) ?></p>
             <?php endif; ?>
 
-        </div>
-
-    </section>
-
-    <?php if (!empty($tracks)): ?>
-        <!-- Tracklist and review body side by side below header -->
-        <div class="review-detail-row" style="display: flex; gap: 2rem;">
-            <!-- Tracklist container on left -->
-            <section class="review-tracklist-section" style="flex: 0 0 500px; width: 500px;">
-                <div class="review-body-container">
-                    <section class="review-detail-content">
-                        <span class="content-label">TRACKLIST</span>
-                        <h3><?= count($tracks) ?> Tracks</h3>
-                        <ol class="review-tracklist-items">
-                        <?php foreach ($tracks as $track): ?>
-                            <li>
-                                <span class="review-track-number"><?= (int) $track['track_number'] ?></span>
-                                <span class="review-track-name"><?= esc($track['name']) ?></span>
-                                <span class="review-track-duration">
-                                    <?= $track['duration_ms'] ? gmdate('i:s', $track['duration_ms'] / 1000) : '–' ?>
-                                </span>
-                            </li>
-                        <?php endforeach; ?>
-                    </ol>
-                    </section>
-                </div>
-            </section>
-            <!-- Review body container on right -->
-            <section class="review-body-section">
-                <div class="review-body-container">
-                    <section class="review-detail-content">
-                    <div class="review-meta">
-                        <span>THE REVIEW</span>
-
-                        <?php if (! empty($review['published_at'])): ?>
-                            <span>
-                                PUBLISHED
-                                <?= date('d M Y', strtotime($review['published_at'])) ?>
-                            </span>
-                        <?php endif; ?>
-                    </div>
-
-                    <div class="review-body">
-                        <?= nl2br(esc($review['content'])) ?>
-                    </div>
-                </section>
-                </div>
-            </section>
-        </div>
-    <?php else: ?>
-        <!-- If no tracks, just the review body full width -->
-        <section class="review-body-section">
-            <div class="review-body-container">
-                <section class="review-detail-content">
-                <div class="review-meta">
-                    <span>THE REVIEW</span>
-
-                    <?php if (! empty($review['published_at'])): ?>
-                        <span>
-                            PUBLISHED
-                            <?= date('d M Y', strtotime($review['published_at'])) ?>
-                        </span>
-                    <?php endif; ?>
-                </div>
-
-                <div class="review-body">
-                    <?= nl2br(esc($review['content'])) ?>
-                </div>
-            </section>
-            </div>
-        </section>
-    <?php endif; ?>
-
-    <?php if (!empty($randomReviews)): ?>
-        <section class="review-recommendations">
-            <span class="content-label">YOU MIGHT ALSO LIKE</span>
-            <h2>MORE REVIEWS TO EXPLORE</h2>
-
-            <div class="review-recommendation-list">
-                <?php foreach ($randomReviews as $rec): ?>
-                    <a
-                        href="<?= base_url('reviews/' . $rec['album_slug']) ?>"
-                        class="review-recommendation-card"
-                    >
-                        <span class="content-label">
-                            <?= esc($rec['verdict'] ?? 'ALBUM REVIEW') ?>
-                        </span>
-                        <h3><?= esc($rec['album_title']) ?></h3>
-                        <p><?= esc($rec['artist_name']) ?></p>
-                        <strong><?= number_format((float) $rec['rating'], 1) ?> / 10</strong>
-                    </a>
+            <?php if (! empty($genres)): ?>
+            <div class="genre-chips">
+                <?php foreach ($genres as $genre): ?>
+                <span class="genre-chip"><?= esc($genre['name']) ?></span>
                 <?php endforeach; ?>
             </div>
-        </section>
+            <?php endif; ?>
+
+            <!-- Score & Verdict Row -->
+            <div class="review-score-row">
+                <div class="review-score-flex">
+                    <span class="score-badge rating--<?= rating_tier($review['rating']) ?>">
+                        <strong><?= number_format((float) $review['rating'], 1) ?></strong>
+                    </span>
+                    <?php if (! empty($review['verdict'])): ?>
+                    <span class="verdict-badge"><?= esc($review['verdict']) ?></span>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reading Body (7 cols) + Tracklist (5 cols) -->
+    <section class="review-content-grid">
+        <!-- Review Body -->
+        <article class="review-body-panel">
+            <?php if (! empty($review['headline']) || ! empty($review['verdict'])): ?>
+            <div class="review-pullquote">
+                <p>“<?= esc($review['headline'] ?: $review['verdict']) ?>”</p>
+            </div>
+            <?php endif; ?>
+
+            <div class="review-body-content">
+                <?= nl2br(esc($review['content'])) ?>
+            </div>
+        </article>
+
+        <!-- Tracklist Card -->
+        <?= $this->include('partials/tracklist', ['tracks' => $tracks]) ?>
+    </section>
+
+    <!-- You Might Also Like (Pink Panel) -->
+    <?php if (!empty($randomReviews)): ?>
+    <section class="review-recommendations">
+        <div class="review-rec-header">
+            <h2>
+                YOU MIGHT ALSO LIKE
+                <span class="review-rec-dot" aria-hidden="true"></span>
+            </h2>
+            <a href="<?= base_url('reviews') ?>" class="review-rec-view-all">
+                ALL REVIEWS <span class="arrow">↗</span>
+            </a>
+        </div>
+
+        <div class="review-recommendation-list">
+            <?php foreach ($randomReviews as $rec): ?>
+            <a
+                href="<?= base_url('reviews/' . $rec['album_slug']) ?>"
+                class="review-recommendation-card"
+            >
+                <div class="review-rec-artwork">
+                    <div class="review-rec-artwork-frame">
+                        <?php if (! empty($rec['cover_image'])): ?>
+                            <?php
+                                $recCover = $rec['cover_image'];
+                                $recCoverSrc = preg_match('#^https?://#i', $recCover)
+                                    ? $recCover
+                                    : base_url($recCover);
+                            ?>
+                            <img
+                                src="<?= esc($recCoverSrc) ?>"
+                                alt="<?= esc($rec['album_title']) ?> album artwork"
+                                loading="lazy"
+                            >
+                        <?php else: ?>
+                            <span><?= esc($rec['album_title']) ?></span>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <div class="review-rec-body">
+                    <header class="review-rec-info">
+                        <span class="content-label">ALBUM REVIEW</span>
+                        <h3><?= esc($rec['album_title']) ?></h3>
+                        <p>
+                            <?= esc($rec['artist_name']) ?>
+                            <?php if (! empty($rec['release_date'])): ?>
+                                · <?= date('Y-m-d', strtotime($rec['release_date'])) ?>
+                            <?php endif; ?>
+                        </p>
+                    </header>
+
+                    <div class="review-rec-footer">
+                        <span class="review-rec-score rating--<?= rating_tier($rec['rating']) ?>">
+                            <?= number_format((float) $rec['rating'], 1) ?>
+                        </span>
+                        <span class="review-rec-read">READ ↗</span>
+                    </div>
+                </div>
+            </a>
+            <?php endforeach; ?>
+        </div>
+    </section>
     <?php endif; ?>
 
 </article>

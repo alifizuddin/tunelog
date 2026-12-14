@@ -28,19 +28,28 @@
         </div>
     <?php endif; ?>
 
-    <?php if (empty($genres)): ?>
+    <?php if (!empty($genres)): ?>
 
-        <div class="admin-empty-state">
-            <h3>NO GENRES YET.</h3>
-            <p>Add your first genre to get started.</p>
+    <form action="<?= base_url('admin/genres/bulk-action') ?>" method="POST"
+          onsubmit="return confirmBulkAction(this, 'genre');">
+        <?= csrf_field() ?>
+
+        <div class="bulk-action-bar">
+            <label class="bulk-select-all">
+                <input type="checkbox" id="select-all-genres"> SELECT ALL
+            </label>
+            <select name="action">
+                <option value="">BULK ACTION</option>
+                <option value="delete">DELETE SELECTED</option>
+            </select>
+            <button type="submit" class="admin-primary-btn bulk-apply-btn">APPLY</button>
         </div>
-
-    <?php else: ?>
 
         <div class="admin-table-container">
             <table class="admin-table">
                 <thead>
                     <tr>
+                        <th class="bulk-col"><input type="checkbox" id="select-all-genres-th"></th>
                         <th>GENRE</th>
                         <th>SLUG</th>
                         <th>ALBUMS</th>
@@ -51,6 +60,9 @@
                 <tbody>
                     <?php foreach ($genres as $genre): ?>
                         <tr>
+                            <td class="bulk-col">
+                                <input type="checkbox" name="ids[]" value="<?= $genre['id'] ?>">
+                            </td>
                             <td>
                                 <strong><?= esc($genre['name']) ?></strong>
                             </td>
@@ -78,12 +90,47 @@
             </table>
         </div>
 
-        <div class="admin-record-count">
-            TOTAL GENRES: <?= count($genres) ?>
+    </form>
+
+    <div class="admin-record-count">
+        TOTAL GENRES: <?= count($genres) ?>
+    </div>
+
+    <?php else: ?>
+
+        <div class="admin-empty-state">
+            <h3>NO GENRES YET.</h3>
+            <p>Add your first genre to get started.</p>
         </div>
 
     <?php endif; ?>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const thCb = document.getElementById('select-all-genres-th');
+    const rowCbs = document.querySelectorAll('input[name="ids[]"]');
+
+    thCb.addEventListener('change', () => {
+        rowCbs.forEach(cb => cb.checked = thCb.checked);
+    });
+
+    rowCbs.forEach(cb => {
+        cb.addEventListener('change', () => {
+            thCb.checked = [...rowCbs].every(c => c.checked);
+        });
+    });
+});
+
+function confirmBulkAction(form, type) {
+    const checked = form.querySelectorAll('input[name="ids[]"]:checked');
+    if (checked.length === 0) {
+        alert('Please select at least one ' + type + '.');
+        return false;
+    }
+    return confirm('Perform this bulk action on ' + checked.length + ' ' + type + '(s)?');
+}
+</script>
 
 <?= $this->endSection() ?>

@@ -26,7 +26,7 @@ class SpotifySearch extends BaseController
         try {
             $spotify = new SpotifyClient();
 
-            $results = $spotify->searchAlbums($query, 10);
+            $results = $spotify->searchAlbums($query, 9);
 
             // Return only the information needed by TuneLog.
             $albums = array_map(function ($album) {

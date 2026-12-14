@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\ReviewModel;
 use App\Models\TrackModel;
+use Config\Database;
 
 class ReviewController extends BaseController
 {
@@ -49,7 +50,7 @@ class ReviewController extends BaseController
 
         $reviews = $builder
             ->orderBy('reviews.published_at', 'DESC')
-            ->paginate(12, 'reviews');
+            ->paginate(9, 'reviews');
 
         $data = [
             'title' => 'Album Reviews | TuneLog',
@@ -67,6 +68,7 @@ class ReviewController extends BaseController
                 'reviews.id',
                 'reviews.rating',
                 'reviews.verdict',
+                'reviews.headline',
                 'reviews.content',
                 'reviews.published_at',
                 'albums.id AS album_id',
@@ -91,6 +93,17 @@ class ReviewController extends BaseController
         $trackModel = new TrackModel();
         $tracks = $trackModel->getByAlbum((int) $review['album_id']);
 
+        // Fetch the album's associated genres.
+        $genresDb = Database::connect();
+        $genres = $genresDb
+            ->table('genres')
+            ->select('genres.name, genres.slug')
+            ->join('album_genres', 'album_genres.genre_id = genres.id')
+            ->where('album_genres.album_id', $review['album_id'])
+            ->orderBy('genres.name', 'ASC')
+            ->get()
+            ->getResultArray();
+
         $allReviews = $this->reviewModel
             ->select([
                 'reviews.id',
@@ -98,6 +111,8 @@ class ReviewController extends BaseController
                 'reviews.verdict',
                 'albums.title AS album_title',
                 'albums.slug AS album_slug',
+                'albums.release_date',
+                'albums.cover_image',
                 'artists.name AS artist_name',
             ])
             ->join('albums', 'albums.id = reviews.album_id')
@@ -107,12 +122,13 @@ class ReviewController extends BaseController
             ->findAll();
 
         shuffle($allReviews);
-        $randomReviews = array_slice($allReviews, 0, 6);
+        $randomReviews = array_slice($allReviews, 0, 3);
 
         $data = [
             'title' => esc($review['album_title']) . ' Review | TuneLog',
             'review' => $review,
             'tracks' => $tracks,
+            'genres' => $genres,
             'randomReviews' => $randomReviews,
         ];
 

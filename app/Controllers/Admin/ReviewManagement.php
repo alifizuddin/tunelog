@@ -63,7 +63,7 @@ public function store()
     $rules = [
         'album_id' => 'required|is_natural_no_zero|is_not_unique[albums.id]',
         'rating' => 'required|decimal|greater_than_equal_to[0]|less_than_equal_to[10]',
-        'verdict' => 'permit_empty|max_length[255]',
+        'headline' => 'permit_empty|max_length[255]',
         'content' => 'required',
         'status' => 'required|in_list[draft,published]',
     ];
@@ -93,7 +93,7 @@ public function store()
         'album_id' => $albumId,
         'admin_id' => session()->get('admin_id'),
         'rating' => $this->request->getPost('rating'),
-        'verdict' => trim($this->request->getPost('verdict')) ?: null,
+        'headline' => trim($this->request->getPost('headline')) ?: null,
         'content' => trim($this->request->getPost('content')),
         'status' => $status,
         'published_at' => $status === 'published'
@@ -159,7 +159,7 @@ public function update($id)
 
     $rules = [
         'rating' => 'required|decimal|greater_than_equal_to[0]|less_than_equal_to[10]',
-        'verdict' => 'permit_empty|max_length[255]',
+        'headline' => 'permit_empty|max_length[255]',
         'content' => 'required',
         'status' => 'required|in_list[draft,published]',
     ];
@@ -174,7 +174,7 @@ public function update($id)
 
     $reviewData = [
         'rating' => $this->request->getPost('rating'),
-        'verdict' => trim($this->request->getPost('verdict')) ?: null,
+        'headline' => trim($this->request->getPost('headline')) ?: null,
         'content' => trim($this->request->getPost('content')),
         'status' => $status,
         'published_at' => $status === 'published'
@@ -193,26 +193,101 @@ public function update($id)
     return redirect()->to('/admin/reviews')
         ->with('success', 'Review successfully updated!');
 }
-public function delete($id)
-{
-    $reviewModel = new \App\Models\ReviewModel();
+    public function delete($id)
+    {
+        $reviewModel = new \App\Models\ReviewModel();
 
-    // Find the review
-    $review = $reviewModel->find($id);
+        // Find the review
+        $review = $reviewModel->find($id);
 
-    if (!$review) {
-        throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound(
-            'Review not found.'
-        );
+        if (!$review) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound(
+                'Review not found.'
+            );
+        }
+
+        if (!$reviewModel->delete($id)) {
+            return redirect()->back()
+                ->with('error', 'Unable to delete the review.');
+        }
+
+        return redirect()->to('/admin/reviews')
+            ->with('success', 'Review successfully deleted!');
     }
 
-    if (!$reviewModel->delete($id)) {
-        return redirect()->back()
-            ->with('error', 'Unable to delete the review.');
+    public function bulkAction()
+    {
+        $action = $this->request->getPost('action');
+        $ids = $this->request->getPost('ids');
+
+        if (!is_array($ids) || empty($ids)) {
+            return redirect()->back()
+                ->with('error', 'No reviews were selected.');
+        }
+
+        $ids = array_filter(array_map('intval', $ids));
+
+        if (empty($ids)) {
+            return redirect()->back()
+                ->with('error', 'No valid reviews were selected.');
+        }
+
+        $reviewModel = new \App\Models\ReviewModel();
+        $db = \Config\Database::connect();
+        $deleted = 0;
+        $updated = 0;
+
+        switch ($action) {
+            case 'delete':
+                $db->transBegin();
+                foreach ($ids as $id) {
+                    if ($reviewModel->delete($id)) {
+                        $deleted++;
+                    }
+                }
+                if (!$db->transStatus()) {
+                    $db->transRollback();
+                    return redirect()->back()
+                        ->with('error', 'Failed to delete the selected reviews.');
+                }
+                $db->transCommit();
+                break;
+
+            case 'publish':
+                $now = date('Y-m-d H:i:s');
+                foreach ($ids as $id) {
+                    if ($reviewModel->update($id, [
+                        'status' => 'published',
+                        'published_at' => $now,
+                    ])) {
+                        $updated++;
+                    }
+                }
+                break;
+
+            case 'draft':
+                foreach ($ids as $id) {
+                    if ($reviewModel->update($id, [
+                        'status' => 'draft',
+                        'published_at' => null,
+                    ])) {
+                        $updated++;
+                    }
+                }
+                break;
+
+            default:
+                return redirect()->back()
+                    ->with('error', 'Invalid bulk action.');
+        }
+
+        if ($action === 'delete') {
+            return redirect()->to('/admin/reviews')
+                ->with('success', "$deleted review(s) deleted successfully.");
+        }
+
+        return redirect()->to('/admin/reviews')
+            ->with('success', "$updated review(s) updated successfully.");
     }
 
-    return redirect()->to('/admin/reviews')
-        ->with('success', 'Review successfully deleted!');
-}
-    
 }

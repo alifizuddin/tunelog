@@ -169,4 +169,69 @@ class GenreManagement extends BaseController
         return redirect()->to('/admin/genres')
             ->with('success', 'Genre deleted successfully.');
     }
+
+    public function bulkAction()
+    {
+        $action = $this->request->getPost('action');
+        $ids = $this->request->getPost('ids');
+
+        if (!is_array($ids) || empty($ids)) {
+            return redirect()->back()
+                ->with('error', 'No genres were selected.');
+        }
+
+        $ids = array_filter(array_map('intval', $ids));
+
+        if (empty($ids)) {
+            return redirect()->back()
+                ->with('error', 'No valid genres were selected.');
+        }
+
+        if ($action !== 'delete') {
+            return redirect()->back()
+                ->with('error', 'Invalid bulk action.');
+        }
+
+        $db = \Config\Database::connect();
+        $genreModel = new GenreModel();
+
+        $deleted = 0;
+        $skipped = 0;
+
+        $db->transBegin();
+
+        foreach ($ids as $id) {
+            $inUse = $db->table('album_genres')
+                ->where('genre_id', $id)
+                ->countAllResults() > 0;
+
+            if ($inUse) {
+                $skipped++;
+                continue;
+            }
+
+            if ($genreModel->delete($id)) {
+                $deleted++;
+            } else {
+                $skipped++;
+            }
+        }
+
+        if (!$db->transStatus()) {
+            $db->transRollback();
+
+            return redirect()->back()
+                ->with('error', 'Failed to delete the selected genres.');
+        }
+
+        $db->transCommit();
+
+        $message = "$deleted genre(s) deleted successfully.";
+        if ($skipped > 0) {
+            $message .= " $skipped skipped (assigned to one or more albums or could not be deleted).";
+        }
+
+        return redirect()->to('/admin/genres')
+            ->with('success', $message);
+    }
 }

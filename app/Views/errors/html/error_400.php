@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <title><?= lang('Errors.badRequest') ?></title>
 
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;700&amp;display=swap" rel="stylesheet">
+
     <style>
         div.logo {
             height: 200px;
@@ -18,7 +20,7 @@
         body {
             height: 100%;
             background: #fafafa;
-            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            font-family: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
             color: #777;
             font-weight: 300;
         }

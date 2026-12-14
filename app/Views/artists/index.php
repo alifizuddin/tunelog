@@ -5,8 +5,43 @@
 
 <section class="archive-header">
     <span class="section-label">EXPLORE THE MUSIC</span>
-    <h1>ARTISTS</h1>
+    <h1>ARTISTS<span>.</span></h1>
     <p>Discover the artists behind the music.</p>
+
+    <div class="archive-count">
+        <?= $pager->getTotal('artists') ?> ARTISTS IN THE COLLECTION
+    </div>
+</section>
+
+<section class="album-filters artist-filters">
+
+    <form action="<?= base_url('artists') ?>" method="GET">
+
+        <div class="filter-search">
+            <input
+                type="text"
+                name="search"
+                placeholder="Search artists..."
+                value="<?= esc($search ?? '') ?>"
+            >
+        </div>
+
+        <div class="filter-options">
+            <button type="submit" class="brutal-button">
+                SEARCH
+            </button>
+
+            <a href="<?= base_url('artists') ?>" class="clear-filter">
+                CLEAR
+            </a>
+        </div>
+
+    </form>
+
+    <p class="filter-result-count">
+        <?= $pager->getTotal('artists') ?> ARTISTS FOUND
+    </p>
+
 </section>
 
 <section class="archive-content">
@@ -59,11 +94,23 @@
 
         </div>
 
+        <?php if ($pager->getPageCount('artists') > 1): ?>
+            <div class="artist-pagination">
+                <?= $pager->links('artists') ?>
+            </div>
+        <?php endif; ?>
+
     <?php else: ?>
 
         <div class="empty-state">
             <h2>NO ARTISTS FOUND.</h2>
-            <p>Artists will appear here once they have been added.</p>
+            <p>
+                <?php if (! empty($search)): ?>
+                    Try adjusting your search.
+                <?php else: ?>
+                    Artists will appear here once they have been added.
+                <?php endif; ?>
+            </p>
         </div>
 
     <?php endif; ?>

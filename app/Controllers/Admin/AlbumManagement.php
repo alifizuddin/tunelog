@@ -391,54 +391,122 @@ public function update($id)
     return redirect()->to('/admin/albums')
         ->with('success', 'Album successfully updated!');
 }
-public function delete($id)
-{
-    $albumModel = new AlbumModel();
+    public function delete($id)
+    {
+        $albumModel = new AlbumModel();
 
-    // Check whether the album exists
-    $album = $albumModel->find($id);
+        // Check whether the album exists
+        $album = $albumModel->find($id);
 
-    if (!$album) {
+        if (!$album) {
+            return redirect()->to('/admin/albums')
+                ->with('error', 'Album not found.');
+        }
+
+        $db = \Config\Database::connect();
+
+        // Check whether the album has an associated review
+        $reviewExists = $db->table('reviews')
+            ->where('album_id', $id)
+            ->countAllResults() > 0;
+
+        if ($reviewExists) {
+            return redirect()->to('/admin/albums')
+                ->with('error', 'This album cannot be deleted because it has an associated review.');
+        }
+
+        // Delete album and its related records (tracks then genres, then the album itself)
+        $db->transBegin();
+
+        $db->table('tracks')
+            ->where('album_id', $id)
+            ->delete();
+
+        $db->table('album_genres')
+            ->where('album_id', $id)
+            ->delete();
+
+        $albumModel->delete($id);
+
+        if (!$db->transStatus()) {
+            $db->transRollback();
+
+            return redirect()->to('/admin/albums')
+                ->with('error', 'Unable to delete the album.');
+        }
+
+        $db->transCommit();
+
         return redirect()->to('/admin/albums')
-            ->with('error', 'Album not found.');
-    }
+            ->with('success', 'Album successfully deleted!');
+        }
 
-    $db = \Config\Database::connect();
+    public function bulkAction()
+    {
+        $action = $this->request->getPost('action');
+        $ids = $this->request->getPost('ids');
 
-    // Check whether the album has an associated review
-    $reviewExists = $db->table('reviews')
-        ->where('album_id', $id)
-        ->countAllResults() > 0;
+        if (!is_array($ids) || empty($ids)) {
+            return redirect()->back()
+                ->with('error', 'No albums were selected.');
+        }
 
-    if ($reviewExists) {
+        $ids = array_filter(array_map('intval', $ids));
+
+        if (empty($ids)) {
+            return redirect()->back()
+                ->with('error', 'No valid albums were selected.');
+        }
+
+        if ($action !== 'delete') {
+            return redirect()->back()
+                ->with('error', 'Invalid bulk action.');
+        }
+
+        $db = \Config\Database::connect();
+        $albumModel = new AlbumModel();
+
+        $deleted = 0;
+        $skipped = 0;
+
+        $db->transBegin();
+
+        foreach ($ids as $id) {
+            $reviewExists = $db->table('reviews')
+                ->where('album_id', $id)
+                ->countAllResults() > 0;
+
+            if ($reviewExists) {
+                $skipped++;
+                continue;
+            }
+
+            $db->table('tracks')->where('album_id', $id)->delete();
+            $db->table('album_genres')->where('album_id', $id)->delete();
+
+            if ($albumModel->delete($id)) {
+                $deleted++;
+            } else {
+                $skipped++;
+            }
+        }
+
+        if (!$db->transStatus()) {
+            $db->transRollback();
+
+            return redirect()->back()
+                ->with('error', 'Failed to delete the selected albums.');
+        }
+
+        $db->transCommit();
+
+        $message = "$deleted album(s) deleted successfully.";
+        if ($skipped > 0) {
+            $message .= " $skipped skipped (have an associated review or could not be deleted).";
+        }
+
         return redirect()->to('/admin/albums')
-            ->with('error', 'This album cannot be deleted because it has an associated review.');
-    }
-
-    // Delete album and its related records (tracks then genres, then the album itself)
-    $db->transBegin();
-
-    $db->table('tracks')
-        ->where('album_id', $id)
-        ->delete();
-
-    $db->table('album_genres')
-        ->where('album_id', $id)
-        ->delete();
-
-    $albumModel->delete($id);
-
-    if (!$db->transStatus()) {
-        $db->transRollback();
-
-        return redirect()->to('/admin/albums')
-            ->with('error', 'Unable to delete the album.');
-    }
-
-    $db->transCommit();
-
-    return redirect()->to('/admin/albums')
-        ->with('success', 'Album successfully deleted!');
+            ->with('success', $message);
     }
 
     /**
@@ -456,11 +524,25 @@ public function delete($id)
             ->getFirstRow('array');
 
         if (!$album) {
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Album not found.',
+                ]);
+            }
+
             return redirect()->to('/admin/albums')
                 ->with('error', 'Album not found.');
         }
 
         if (!empty($album['spotify_album_id'])) {
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'This album already has a Spotify album ID.',
+                ]);
+            }
+
             return redirect()->to('/admin/albums')
                 ->with('info', 'This album already has a Spotify album ID.');
         }
@@ -472,6 +554,13 @@ public function delete($id)
             $results = $spotify->searchAlbums($query, 5);
 
             if (empty($results)) {
+                if ($this->request->isAJAX()) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => "No Spotify match found for '{$album['title']}'.",
+                    ]);
+                }
+
                 return redirect()->to('/admin/albums')
                     ->with('error', "No Spotify match found for '{$album['title']}'.");
             }
@@ -479,6 +568,13 @@ public function delete($id)
             $spotifyAlbumId = $results[0]['id'] ?? null;
 
             if (!$spotifyAlbumId) {
+                if ($this->request->isAJAX()) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => "No Spotify match found for '{$album['title']}'.",
+                    ]);
+                }
+
                 return redirect()->to('/admin/albums')
                     ->with('error', "No Spotify match found for '{$album['title']}'.");
             }
@@ -490,6 +586,8 @@ public function delete($id)
             $tracks = $spotify->getAlbumTracks($spotifyAlbumId);
 
             $db->table('tracks')->where('album_id', $id)->delete();
+
+            $trackCount = 0;
 
             if (!empty($tracks)) {
                 $trackRows = [];
@@ -503,9 +601,17 @@ public function delete($id)
                         'duration_ms' => $track['duration_ms'],
                         'is_playable' => $track['is_playable'],
                     ];
+                    $trackCount++;
                 }
 
                 $db->table('tracks')->insertBatch($trackRows);
+            }
+
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => "Backfilled '{$album['title']}' with {$spotifyAlbumId} and {$trackCount} track(s).",
+                ]);
             }
 
             return redirect()->to('/admin/albums')
@@ -515,6 +621,13 @@ public function delete($id)
                 'error',
                 'Backfill failed for album ' . $id . ': ' . $e->getMessage()
             );
+
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Backfill failed: ' . $e->getMessage(),
+                ]);
+            }
 
             return redirect()->to('/admin/albums')
                 ->with('error', 'Backfill failed: ' . $e->getMessage());

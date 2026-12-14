@@ -179,21 +179,88 @@ public function update($id)
     return redirect()->to('/admin/articles')
         ->with('success', 'Article updated successfully.');
 }
-public function delete($id)
-{
-    $articleModel = new \App\Models\ArticleModel();
+    public function delete($id)
+    {
+        $articleModel = new \App\Models\ArticleModel();
 
-    $article = $articleModel->find($id);
+        $article = $articleModel->find($id);
 
-    if (!$article) {
-        throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound(
-            'Article not found.'
-        );
+        if (!$article) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound(
+                'Article not found.'
+            );
+        }
+
+        $articleModel->delete($id);
+
+        return redirect()->to('/admin/articles')
+            ->with('success', 'Article deleted successfully.');
     }
 
-    $articleModel->delete($id);
+    public function bulkAction()
+    {
+        $action = $this->request->getPost('action');
+        $ids = $this->request->getPost('ids');
 
-    return redirect()->to('/admin/articles')
-        ->with('success', 'Article deleted successfully.');
-}
+        if (!is_array($ids) || empty($ids)) {
+            return redirect()->back()
+                ->with('error', 'No articles were selected.');
+        }
+
+        $ids = array_filter(array_map('intval', $ids));
+
+        if (empty($ids)) {
+            return redirect()->back()
+                ->with('error', 'No valid articles were selected.');
+        }
+
+        $articleModel = new \App\Models\ArticleModel();
+        $deleted = 0;
+        $updated = 0;
+
+        switch ($action) {
+            case 'delete':
+                foreach ($ids as $id) {
+                    if ($articleModel->delete($id)) {
+                        $deleted++;
+                    }
+                }
+                break;
+
+            case 'publish':
+                $now = date('Y-m-d H:i:s');
+                foreach ($ids as $id) {
+                    if ($articleModel->update($id, [
+                        'status' => 'published',
+                        'published_at' => $now,
+                    ])) {
+                        $updated++;
+                    }
+                }
+                break;
+
+            case 'draft':
+                foreach ($ids as $id) {
+                    if ($articleModel->update($id, [
+                        'status' => 'draft',
+                        'published_at' => null,
+                    ])) {
+                        $updated++;
+                    }
+                }
+                break;
+
+            default:
+                return redirect()->back()
+                    ->with('error', 'Invalid bulk action.');
+        }
+
+        if ($action === 'delete') {
+            return redirect()->to('/admin/articles')
+                ->with('success', "$deleted article(s) deleted successfully.");
+        }
+
+        return redirect()->to('/admin/articles')
+            ->with('success', "$updated article(s) updated successfully.");
+    }
 }

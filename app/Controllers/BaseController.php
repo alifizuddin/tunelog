@@ -30,6 +30,13 @@ abstract class BaseController extends Controller
     // protected $session;
 
     /**
+     * Helpers loaded for every controller extending this class.
+     *
+     * @var list<string>
+     */
+    protected $helpers = ['rating', 'duration'];
+
+    /**
      * @param CLIRequest|IncomingRequest $request
      *
      * @return void

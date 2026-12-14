@@ -5,62 +5,121 @@
 
 <section class="artist-detail">
 
-    <a href="<?= base_url('artists') ?>" class="back-link">
-        &larr; BACK TO ARTISTS
-    </a>
+    <div class="artist-meta-bar">
 
-    <div class="artist-profile">
+        <a href="<?= base_url('artists') ?>" class="back-link">
+            &larr; BACK TO ARTISTS
+        </a>
 
-        <div class="artist-profile-image">
+        <span class="artist-meta-label">ARTIST PROFILE</span>
 
-            <?php if (!empty($artist['image'])): ?>
+    </div>
 
-                <img
-                    src="<?= esc(preg_match('#^https?://#i', $artist['image']) ? $artist['image'] : base_url($artist['image'])) ?>"
-                    alt="<?= esc($artist['name']) ?>"
-                    width="400"
-                    height="400"
-                    loading="lazy"
-                >
+    <div class="artist-spotlight">
 
-            <?php else: ?>
+        <div class="artist-spotlight-media">
 
-                <div class="artist-placeholder">
-                    <?= esc(strtoupper(substr($artist['name'], 0, 1))) ?>
+            <div class="artist-profile-image">
+
+                <?php if (!empty($artist['image'])): ?>
+
+                    <img
+                        src="<?= esc(preg_match('#^https?://#i', $artist['image']) ? $artist['image'] : base_url($artist['image'])) ?>"
+                        alt="<?= esc($artist['name']) ?>"
+                        width="400"
+                        height="400"
+                        loading="lazy"
+                    >
+
+                <?php else: ?>
+
+                    <div class="artist-placeholder">
+                        <?= esc(strtoupper(substr($artist['name'], 0, 1))) ?>
+                    </div>
+
+                <?php endif; ?>
+
+            </div>
+
+        </div>
+
+        <div class="artist-profile-info artist-spotlight-info">
+
+            <span class="section-label">ARTIST SPOTLIGHT</span>
+
+            <h1>
+                <?= esc($artist['name']) ?><span class="artist-name-accent" aria-hidden="true"></span>
+            </h1>
+
+            <?php if (!empty($genres)): ?>
+
+                <div class="artist-genres">
+
+                    <?php foreach ($genres as $genre): ?>
+
+                        <span class="artist-genre-chip"><?= esc($genre['name']) ?></span>
+
+                    <?php endforeach; ?>
+
                 </div>
 
             <?php endif; ?>
 
-        </div>
+            <dl class="artist-stats">
 
-        <div class="artist-profile-info">
+                <div>
+                    <dt>Catalog</dt>
+                    <dd><?= count($albums) ?> <?= count($albums) === 1 ? 'Album' : 'Albums' ?></dd>
+                </div>
 
-            <span class="section-label">ARTIST SPOTLIGHT</span>
+                <div>
+                    <dt>Latest Release</dt>
+                    <dd><?= $latestReleaseYear !== null ? esc($latestReleaseYear) : '&mdash;' ?></dd>
+                </div>
 
-            <h1><?= esc($artist['name']) ?></h1>
+                <div>
+                    <dt>Reviews</dt>
+                    <dd><?= esc($reviewCount) ?> Published</dd>
+                </div>
 
-            <?php if (!empty($artist['bio'])): ?>
+            </dl>
 
-                <p><?= nl2br(esc($artist['bio'])) ?></p>
+            <div class="artist-bio-banner">
 
-            <?php else: ?>
+                <div class="artist-bio-copy">
 
-                <p>No artist biography available yet.</p>
+                    <span class="artist-bio-label">ARTIST BIOGRAPHY</span>
 
-            <?php endif; ?>
+                    <?php if (!empty($artist['bio'])): ?>
 
-            <?php if (!empty($artist['website'])): ?>
+                        <p><?= nl2br(esc($artist['bio'])) ?></p>
 
-                <a
-                    href="<?= esc($artist['website']) ?>"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="brutal-button"
-                >
-                    OFFICIAL WEBSITE &rarr;
-                </a>
+                    <?php else: ?>
 
-            <?php endif; ?>
+                        <p>No artist biography available yet.</p>
+
+                    <?php endif; ?>
+
+                </div>
+
+                <?php if (!empty($artist['website'])): ?>
+
+                    <a
+                        href="<?= esc($artist['website']) ?>"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="artist-bio-link"
+                    >
+                        OFFICIAL WEBSITE &nearr;
+                    </a>
+
+                <?php elseif (empty($artist['bio'])): ?>
+
+                    <span class="artist-bio-status">PENDING BIO</span>
+
+                <?php endif; ?>
+
+            </div>
 
         </div>
 
@@ -69,8 +128,13 @@
     <div class="artist-discography">
 
         <div class="section-heading">
-            <h2>DISCOGRAPHY</h2>
+
+            <h2>
+                DISCOGRAPHY
+            </h2>
+
             <span><?= count($albums) ?> ALBUMS</span>
+
         </div>
 
         <?php if (!empty($albums)): ?>

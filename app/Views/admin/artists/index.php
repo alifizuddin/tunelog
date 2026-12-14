@@ -23,19 +23,28 @@
         </div>
     <?php endif; ?>
 
-    <?php if (empty($artists)): ?>
+    <?php if (!empty($artists)): ?>
 
-        <div class="admin-empty-state">
-            <h3>NO ARTISTS YET.</h3>
-            <p>Add your first artist to get started.</p>
+    <form action="<?= base_url('admin/artists/bulk-action') ?>" method="POST"
+          onsubmit="return confirmBulkAction(this, 'artist');">
+        <?= csrf_field() ?>
+
+        <div class="bulk-action-bar">
+            <label class="bulk-select-all">
+                <input type="checkbox" id="select-all-artists"> SELECT ALL
+            </label>
+            <select name="action">
+                <option value="">BULK ACTION</option>
+                <option value="delete">DELETE SELECTED</option>
+            </select>
+            <button type="submit" class="admin-primary-btn bulk-apply-btn">APPLY</button>
         </div>
-
-    <?php else: ?>
 
         <div class="admin-table-container">
             <table class="admin-table">
                 <thead>
                     <tr>
+                        <th class="bulk-col"><input type="checkbox" id="select-all-artists-th"></th>
                         <th>ARTIST</th>
                         <th>ALBUMS</th>
                         <th>WEBSITE</th>
@@ -46,6 +55,9 @@
                 <tbody>
                     <?php foreach ($artists as $artist): ?>
                         <tr>
+                            <td class="bulk-col">
+                                <input type="checkbox" name="ids[]" value="<?= $artist['id'] ?>">
+                            </td>
                             <td>
                                 <strong><?= esc($artist['name']) ?></strong>
                             </td>
@@ -85,12 +97,47 @@
             </table>
         </div>
 
+    </form>
+
     <div class="admin-record-count">
         TOTAL ARTISTS: <?= count($artists) ?>
     </div>
 
+    <?php else: ?>
+
+        <div class="admin-empty-state">
+            <h3>NO ARTISTS YET.</h3>
+            <p>Add your first artist to get started.</p>
+        </div>
+
     <?php endif; ?>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const thCb = document.getElementById('select-all-artists-th');
+    const rowCbs = document.querySelectorAll('input[name="ids[]"]');
+
+    thCb.addEventListener('change', () => {
+        rowCbs.forEach(cb => cb.checked = thCb.checked);
+    });
+
+    rowCbs.forEach(cb => {
+        cb.addEventListener('change', () => {
+            thCb.checked = [...rowCbs].every(c => c.checked);
+        });
+    });
+});
+
+function confirmBulkAction(form, type) {
+    const checked = form.querySelectorAll('input[name="ids[]"]:checked');
+    if (checked.length === 0) {
+        alert('Please select at least one ' + type + '.');
+        return false;
+    }
+    return confirm('Perform this bulk action on ' + checked.length + ' ' + type + '(s)?');
+}
+</script>
 
 <?= $this->endSection() ?>

@@ -9,8 +9,8 @@ class AdminSeeder extends Seeder
     public function run()
     {
         $data = [
-            'username' => 'admin',
-            'email' => 'admin@example.com',
+            'username' => 'mizu28',
+            'email' => 'alfzdn10@gmail.com',
             'password_hash' => password_hash(
                 '12345678',
                 PASSWORD_DEFAULT

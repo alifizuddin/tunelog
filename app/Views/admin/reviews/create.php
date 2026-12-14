@@ -73,18 +73,20 @@
                         placeholder="e.g. 9.5"
                         required
                     >
+
+                    <small>The verdict is generated automatically from the rating.</small>
                 </div>
 
                 <div class="admin-form-group">
-                    <label for="verdict">Verdict</label>
+                    <label for="headline">Headline</label>
 
                     <input
                         type="text"
-                        id="verdict"
-                        name="verdict"
+                        id="headline"
+                        name="headline"
                         maxlength="255"
-                        value="<?= esc(old('verdict')) ?>"
-                        placeholder="e.g. A MASTERPIECE"
+                        value="<?= esc(old('headline')) ?>"
+                        placeholder="e.g. A reckless, tender leap forward that never loses the hook"
                     >
                 </div>
 

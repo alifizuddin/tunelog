@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\AlbumModel;
+use App\Models\TrackModel;
 use Config\Database;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
@@ -64,7 +65,7 @@ class AlbumController extends BaseController
     $albums = $builder
         ->distinct()
         ->orderBy('albums.title', 'ASC')
-        ->paginate(12, 'albums');
+        ->paginate(9, 'albums');
 
     // Retrieve available genres for the dropdown.
     $genres = $db
@@ -109,7 +110,11 @@ public function show($slug)
             'albums.release_date',
             'albums.cover_image',
             'albums.label',
+            'artists.id AS artist_id',
             'artists.name AS artist_name',
+            'artists.slug AS artist_slug',
+            'artists.image AS artist_image',
+            'artists.bio AS artist_bio',
         ])
         ->join('artists', 'artists.id = albums.artist_id')
         ->where('albums.slug', $slug)
@@ -142,11 +147,31 @@ public function show($slug)
         ->get()
         ->getRowArray();
 
+    // Retrieve the album's tracklist.
+    $trackModel = new TrackModel();
+    $tracks     = $trackModel->getByAlbum((int) $album['id']);
+
+    $totalDurationMs = 0;
+
+    foreach ($tracks as $track) {
+        $totalDurationMs += (int) ($track['duration_ms'] ?? 0);
+    }
+
+    // Count the artist's full catalogue for the artist preview card.
+    $artistAlbumCount = $db
+        ->table('albums')
+        ->where('artist_id', $album['artist_id'])
+        ->countAllResults();
+
     $data = [
-        'title' => $album['title'] . ' | TuneLog',
-        'album' => $album,
-        'genres' => $genres,
-        'review' => $review,
+        'title'            => $album['title'] . ' | TuneLog',
+        'album'            => $album,
+        'genres'           => $genres,
+        'review'           => $review,
+        'tracks'           => $tracks,
+        'trackCount'       => count($tracks),
+        'totalDurationMs'  => $totalDurationMs,
+        'artistAlbumCount' => $artistAlbumCount,
     ];
 
     return view('albums/show', $data);

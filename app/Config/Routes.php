@@ -60,6 +60,11 @@ $routes->group('admin', function ($routes) {
         $routes->get('genres/edit/(:num)', 'Admin\GenreManagement::edit/$1');
         $routes->post('genres/update/(:num)', 'Admin\GenreManagement::update/$1');
         $routes->post('genres/delete/(:num)', 'Admin\GenreManagement::delete/$1');
+        $routes->post('genres/bulk-action', 'Admin\GenreManagement::bulkAction');
+        $routes->post('reviews/bulk-action', 'Admin\ReviewManagement::bulkAction');
+        $routes->post('articles/bulk-action', 'Admin\ArticleManagement::bulkAction');
+        $routes->post('albums/bulk-action', 'Admin\AlbumManagement::bulkAction');
+        $routes->post('artists/bulk-action', 'Admin\ArtistManagement::bulkAction');
         $routes->get('spotify-test', 'Admin\SpotifyTest::index');
         $routes->get('spotify/search', 'Admin\SpotifySearch::search');
     });

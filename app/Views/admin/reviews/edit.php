@@ -54,6 +54,8 @@
                     value="<?= esc(old('rating', $review['rating'])) ?>"
                     required
                 >
+
+                <small>The verdict is generated automatically from the rating.</small>
             </div>
 
             <div class="admin-form-group">
@@ -62,9 +64,20 @@
                 <input
                     type="text"
                     id="verdict"
-                    name="verdict"
+                    value="<?= esc($review['verdict']) ?>"
+                    disabled
+                >
+            </div>
+
+            <div class="admin-form-group">
+                <label for="headline">Headline</label>
+
+                <input
+                    type="text"
+                    id="headline"
+                    name="headline"
                     maxlength="255"
-                    value="<?= esc(old('verdict', $review['verdict'])) ?>"
+                    value="<?= esc(old('headline', $review['headline'] ?? '')) ?>"
                 >
             </div>
 

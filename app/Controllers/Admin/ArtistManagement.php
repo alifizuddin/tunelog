@@ -164,7 +164,72 @@ class ArtistManagement extends BaseController
         $artistModel->update($id, $data);
 
         return redirect()->to('/admin/artists')
-            ->with('success', 'Artist updated successfully.');
+            ->with('success', 'Artist deleted successfully.');
+    }
+
+    public function bulkAction()
+    {
+        $action = $this->request->getPost('action');
+        $ids = $this->request->getPost('ids');
+
+        if (!is_array($ids) || empty($ids)) {
+            return redirect()->back()
+                ->with('error', 'No artists were selected.');
+        }
+
+        $ids = array_filter(array_map('intval', $ids));
+
+        if (empty($ids)) {
+            return redirect()->back()
+                ->with('error', 'No valid artists were selected.');
+        }
+
+        if ($action !== 'delete') {
+            return redirect()->back()
+                ->with('error', 'Invalid bulk action.');
+        }
+
+        $db = \Config\Database::connect();
+        $artistModel = new ArtistModel();
+
+        $deleted = 0;
+        $skipped = 0;
+
+        $db->transBegin();
+
+        foreach ($ids as $id) {
+            $hasAlbums = $db->table('albums')
+                ->where('artist_id', $id)
+                ->countAllResults() > 0;
+
+            if ($hasAlbums) {
+                $skipped++;
+                continue;
+            }
+
+            if ($artistModel->delete($id)) {
+                $deleted++;
+            } else {
+                $skipped++;
+            }
+        }
+
+        if (!$db->transStatus()) {
+            $db->transRollback();
+
+            return redirect()->back()
+                ->with('error', 'Failed to delete the selected artists.');
+        }
+
+        $db->transCommit();
+
+        $message = "$deleted artist(s) deleted successfully.";
+        if ($skipped > 0) {
+            $message .= " $skipped skipped (have one or more albums or could not be deleted).";
+        }
+
+        return redirect()->to('/admin/artists')
+            ->with('success', $message);
     }
 
     private function uniqueSlug(string $name): string

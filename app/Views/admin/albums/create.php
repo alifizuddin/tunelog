@@ -89,18 +89,42 @@
 
             <!-- Artist -->
             <div class="admin-form-group">
-                <label for="artist_id">ARTIST</label>
+                <label for="artist-search-input">ARTIST</label>
 
-                <select id="artist_id" name="artist_id" required>
-                    <option value="">Select an artist</option>
+                <div class="artist-search-wrapper">
+                    <div class="combobox" id="artist-combobox">
+                        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <line x1="21" y1="21" x2="16.5" y2="16.5"></line>
+                        </svg>
 
-                    <?php foreach ($artists as $artist): ?>
-                        <option value="<?= esc($artist['id']) ?>" <?= (string) old('artist_id') === (string) $artist['id'] ? 'selected' : '' ?>>
-                            <?= esc($artist['name']) ?>
-                        </option>
-                    <?php endforeach; ?>
+                        <input
+                            type="text"
+                            id="artist-search-input"
+                            class="combobox-input"
+                            placeholder="Search or add artist..."
+                            autocomplete="off"
+                            role="combobox"
+                            aria-expanded="false"
+                            aria-controls="artist-options-listbox"
+                            aria-autocomplete="list"
+                        >
 
-                </select>
+                        <ul class="combobox-listbox" id="artist-options-listbox" role="listbox" hidden></ul>
+                    </div>
+
+                    <select id="artist_id" name="artist_id" class="combobox-native" tabindex="-1" aria-hidden="true">
+                        <option value="">Select an artist</option>
+
+                        <?php foreach ($artists as $artist): ?>
+                            <option value="<?= esc($artist['id']) ?>" <?= (string) old('artist_id') === (string) $artist['id'] ? 'selected' : '' ?>>
+                                <?= esc($artist['name']) ?>
+                            </option>
+                        <?php endforeach; ?>
+
+                    </select>
+                </div>
+
                 <small>
                     After adding an artist, use
                     <button type="button" id="refresh-artists-button" class="admin-inline-link-btn">REFRESH ARTIST LIST</button>
@@ -140,24 +164,48 @@
 
             <!-- Genres -->
             <div class="admin-form-group">
-                <label>GENRES</label>
+                <label for="genre-search-input">GENRES</label>
 
-                <div class="admin-genre-options">
-                    <?php $oldGenres = old('genres') ?? []; ?>
+                <div class="genre-search-wrapper">
+                    <div class="combobox genre-combobox" id="genre-combobox">
+                        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <line x1="21" y1="21" x2="16.5" y2="16.5"></line>
+                        </svg>
 
-                    <?php foreach ($genres as $genre): ?>
-                        <label class="admin-genre-option">
+                        <input
+                            type="text"
+                            id="genre-search-input"
+                            class="combobox-input"
+                            placeholder="Search genres..."
+                            autocomplete="off"
+                            role="combobox"
+                            aria-expanded="false"
+                            aria-controls="genre-options-listbox"
+                            aria-autocomplete="list"
+                        >
+
+                        <ul class="combobox-listbox" id="genre-options-listbox" role="listbox" hidden></ul>
+                    </div>
+
+                    <div class="genre-selected" id="genre-selected"></div>
+
+                    <div id="genre-checkboxes" hidden>
+                        <?php $oldGenres = old('genres') ?? []; ?>
+
+                        <?php foreach ($genres as $genre): ?>
                             <input
                                 type="checkbox"
                                 name="genres[]"
                                 value="<?= esc($genre['id']) ?>"
+                                data-name="<?= esc($genre['name']) ?>"
                                 <?= in_array((string) $genre['id'], array_map('strval', (array) $oldGenres), true) ? 'checked' : '' ?>
                             >
-                            <span><?= esc($genre['name']) ?></span>
-                        </label>
-                    <?php endforeach; ?>
-
+                        <?php endforeach; ?>
+                    </div>
                 </div>
+
+                <small><span id="genre-selected-count">0</span> genre(s) selected</small>
             </div>
 
             <!-- Cover Image URL -->
@@ -191,6 +239,240 @@
     </div>
 
 </div>
+
+<script>
+    (function () {
+        // ----- Artist combobox -----
+        const combobox = document.getElementById('artist-combobox');
+        const artistInput = document.getElementById('artist-search-input');
+        const artistSelect = document.getElementById('artist_id');
+        const listbox = document.getElementById('artist-options-listbox');
+
+        if (combobox && artistInput && artistSelect && listbox) {
+            let activeIndex = -1;
+
+            const getOptions = () => Array.from(artistSelect.options).filter(o => o.value !== '');
+
+            function openList() {
+                listbox.hidden = false;
+                combobox.classList.add('is-open');
+                artistInput.setAttribute('aria-expanded', 'true');
+            }
+
+            function closeList() {
+                listbox.hidden = true;
+                combobox.classList.remove('is-open');
+                artistInput.setAttribute('aria-expanded', 'false');
+                activeIndex = -1;
+            }
+
+            function selectArtist(value, text) {
+                artistSelect.value = value;
+                artistSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                artistInput.value = text;
+                closeList();
+            }
+
+            function renderList(filter) {
+                const term = filter.trim().toLowerCase();
+                const matches = getOptions().filter(o => o.textContent.toLowerCase().includes(term));
+
+                listbox.replaceChildren();
+                activeIndex = -1;
+
+                if (matches.length === 0) {
+                    const empty = document.createElement('li');
+                    empty.className = 'combobox-empty';
+                    empty.textContent = 'No artists found.';
+                    listbox.appendChild(empty);
+                } else {
+                    matches.forEach(opt => {
+                        const li = document.createElement('li');
+                        li.className = 'combobox-option';
+                        li.setAttribute('role', 'option');
+                        li.dataset.value = opt.value;
+                        li.textContent = opt.textContent;
+                        li.addEventListener('mousedown', (e) => {
+                            e.preventDefault();
+                            selectArtist(opt.value, opt.textContent);
+                        });
+                        listbox.appendChild(li);
+                    });
+                }
+
+                openList();
+            }
+
+            // Keep the text field in sync when the selection changes elsewhere
+            // (e.g. a Spotify match or the refresh-artists flow).
+            artistSelect.addEventListener('change', () => {
+                const opt = artistSelect.options[artistSelect.selectedIndex];
+                artistInput.value = opt && opt.value ? opt.textContent : '';
+            });
+
+            artistInput.addEventListener('focus', () => {
+                const opt = artistSelect.options[artistSelect.selectedIndex];
+                if (opt && opt.value && !artistInput.value) {
+                    artistInput.value = opt.textContent;
+                }
+                renderList(artistInput.value);
+            });
+
+            artistInput.addEventListener('input', () => renderList(artistInput.value));
+
+            artistInput.addEventListener('keydown', (e) => {
+                const options = Array.from(listbox.querySelectorAll('.combobox-option'));
+
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (options.length === 0) return;
+                    activeIndex += e.key === 'ArrowDown' ? 1 : -1;
+                    if (activeIndex < 0) activeIndex = options.length - 1;
+                    if (activeIndex >= options.length) activeIndex = 0;
+                    options.forEach((o, i) => o.classList.toggle('is-active', i === activeIndex));
+                    options[activeIndex].scrollIntoView({ block: 'nearest' });
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (activeIndex >= 0 && options[activeIndex]) {
+                        options[activeIndex].dispatchEvent(new MouseEvent('mousedown'));
+                    }
+                } else if (e.key === 'Escape') {
+                    closeList();
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!combobox.contains(e.target)) closeList();
+            });
+        }
+
+        // ----- Genre multi-select combobox -----
+        const genreCombobox = document.getElementById('genre-combobox');
+        const genreInput = document.getElementById('genre-search-input');
+        const genreListbox = document.getElementById('genre-options-listbox');
+        const genreSelected = document.getElementById('genre-selected');
+        const genreCount = document.getElementById('genre-selected-count');
+        const genreCheckboxes = Array.from(document.querySelectorAll('#genre-checkboxes input[name="genres[]"]'));
+
+        if (genreCombobox && genreInput && genreListbox && genreSelected) {
+            const checkedGenres = () => genreCheckboxes.filter(cb => cb.checked);
+
+            function updateGenreCount() {
+                if (genreCount) genreCount.textContent = checkedGenres().length;
+            }
+
+            function renderSelected() {
+                genreSelected.replaceChildren();
+                const checked = checkedGenres();
+
+                if (checked.length === 0) {
+                    const empty = document.createElement('p');
+                    empty.className = 'genre-selected-empty';
+                    empty.textContent = 'No genres selected yet.';
+                    genreSelected.appendChild(empty);
+                } else {
+                    checked.forEach(cb => {
+                        const chip = document.createElement('span');
+                        chip.className = 'genre-selected-chip';
+                        chip.append(document.createTextNode(cb.dataset.name));
+
+                        const remove = document.createElement('button');
+                        remove.type = 'button';
+                        remove.className = 'genre-chip-remove';
+                        remove.setAttribute('aria-label', 'Remove ' + cb.dataset.name);
+                        remove.textContent = '\u00d7';
+                        remove.addEventListener('click', () => {
+                            cb.checked = false;
+                            renderSelected();
+                            renderList(genreInput.value);
+                        });
+
+                        chip.appendChild(remove);
+                        genreSelected.appendChild(chip);
+                    });
+                }
+
+                updateGenreCount();
+            }
+
+            function openGenreList() {
+                genreListbox.hidden = false;
+                genreCombobox.classList.add('is-open');
+                genreInput.setAttribute('aria-expanded', 'true');
+            }
+
+            function closeGenreList() {
+                genreListbox.hidden = true;
+                genreCombobox.classList.remove('is-open');
+                genreInput.setAttribute('aria-expanded', 'false');
+            }
+
+            function renderList(filter) {
+                const term = filter.trim().toLowerCase();
+                const matches = genreCheckboxes.filter(cb => cb.dataset.name.toLowerCase().includes(term));
+
+                genreListbox.replaceChildren();
+
+                if (matches.length === 0) {
+                    const empty = document.createElement('li');
+                    empty.className = 'combobox-empty';
+                    empty.textContent = 'No genres found.';
+                    genreListbox.appendChild(empty);
+                } else {
+                    matches.forEach(cb => {
+                        const li = document.createElement('li');
+                        li.className = 'combobox-option';
+                        li.setAttribute('role', 'option');
+                        li.dataset.value = cb.value;
+                        li.textContent = cb.dataset.name;
+                        if (cb.checked) li.classList.add('is-selected');
+
+                        li.addEventListener('mousedown', (e) => {
+                            e.preventDefault();
+                            cb.checked = !cb.checked;
+                            renderSelected();
+                            renderList(genreInput.value);
+                        });
+
+                        genreListbox.appendChild(li);
+                    });
+                }
+
+                openGenreList();
+            }
+
+            genreInput.addEventListener('focus', () => renderList(genreInput.value));
+            genreInput.addEventListener('input', () => renderList(genreInput.value));
+
+            genreInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeGenreList();
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!genreCombobox.contains(e.target)) closeGenreList();
+            });
+
+            renderSelected();
+        }
+
+        // ----- Require an artist before saving -----
+        const form = document.querySelector('form[action*="albums/store"]');
+        if (form && artistSelect && artistInput) {
+            form.addEventListener('submit', (e) => {
+                if (!artistSelect.value) {
+                    e.preventDefault();
+                    const msg = document.getElementById('artist-selection-message');
+                    if (msg) {
+                        msg.className = 'artist-selection-notice artist-selection-notice--warning';
+                        msg.textContent = 'Please select an artist before saving.';
+                        msg.hidden = false;
+                    }
+                    artistInput.focus();
+                }
+            });
+        }
+    })();
+</script>
 
 <script src="<?= base_url('assets/js/spotify-search.js') ?>"></script>
 <?= $this->endSection() ?>

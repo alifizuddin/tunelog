@@ -83,5 +83,7 @@
 
     </div>
 
+    <?= $this->renderSection('scripts') ?>
+
 </body>
 </html>

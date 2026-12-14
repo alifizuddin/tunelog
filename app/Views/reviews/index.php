@@ -1,4 +1,3 @@
-
 <?= $this->extend('layouts/public') ?>
 
 <?= $this->section('content') ?>
@@ -22,7 +21,6 @@
             SEARCH RESULTS FOR "<?= esc($search) ?>"
         </p>
     <?php endif; ?>
-
 </section>
 
 <!-- Review search -->
@@ -37,12 +35,18 @@
                 value="<?= esc($search) ?>"
             >
         </div>
-        <button type="submit" class="brutal-button">
-            SEARCH
-        </button>
-        <a href="<?= base_url('reviews') ?>" class="clear-filter">
-            CLEAR
-        </a>
+
+        <div class="review-search-actions">
+            <button type="submit" class="brutal-button">
+                SEARCH
+            </button>
+
+            <?php if ($search !== ''): ?>
+                <a href="<?= base_url('reviews') ?>" class="clear-filter">
+                    CLEAR
+                </a>
+            <?php endif; ?>
+        </div>
     </form>
 </section>
 
@@ -56,9 +60,16 @@
             <h2>NOTHING ON THE TURNTABLE YET.</h2>
 
             <p>
-                No album reviews have been published.
-                Check back when the next record drops.
+                <?= $search !== ''
+                    ? 'No reviews match your search. Try another album or artist.'
+                    : 'No album reviews have been published. Check back when the next record drops.' ?>
             </p>
+
+            <?php if ($search !== ''): ?>
+                <a href="<?= base_url('reviews') ?>" class="brutal-button empty-state-reset">
+                    CLEAR SEARCH
+                </a>
+            <?php endif; ?>
         </div>
 
     <?php else: ?>
@@ -68,9 +79,9 @@
             <?php foreach ($reviews as $review): ?>
 
                 <a
-    href="<?= base_url('reviews/' . $review['album_slug']) ?>"
-    class="review-card review-card-link"
->
+                    href="<?= base_url('reviews/' . $review['album_slug']) ?>"
+                    class="review-card review-card-link"
+                >
 
                     <?php if (! empty($review['cover_image'])): ?>
 
@@ -103,18 +114,22 @@
                             <?= esc($review['verdict'] ?? 'ALBUM REVIEW') ?>
                         </span>
 
-                        <h3><?= esc($review['album_title']) ?></h3>
+                        <div class="review-card-heading-row">
+                            <div class="review-card-heading">
+                                <h3><?= esc($review['album_title']) ?></h3>
 
-                        <p>
-                            <?= esc($review['artist_name']) ?>
-                            <?php if (! empty($review['release_date'])): ?>
-                                · <?= date('Y', strtotime($review['release_date'])) ?>
-                            <?php endif; ?>
-                        </p>
+                                <p>
+                                    <?= esc($review['artist_name']) ?>
+                                    <?php if (! empty($review['release_date'])): ?>
+                                        · <?= date('Y', strtotime($review['release_date'])) ?>
+                                    <?php endif; ?>
+                                </p>
+                            </div>
 
-                        <strong>
-                            <?= number_format((float) $review['rating'], 1) ?>
-                        </strong>
+                            <strong class="review-card-score rating--<?= rating_tier($review['rating']) ?>">
+                                <?= number_format((float) $review['rating'], 1) ?>
+                            </strong>
+                        </div>
 
                     </div>
 
@@ -125,9 +140,13 @@
         </div>
 
         <?php if ($pager->getPageCount('reviews') > 1): ?>
-            <div class="review-pagination">
+            <nav class="review-pagination" aria-label="Review pages">
+                <p class="pagination-summary">
+                    PAGE <?= $pager->getCurrentPage('reviews') ?> OF <?= $pager->getPageCount('reviews') ?>
+                </p>
+
                 <?= $pager->links('reviews') ?>
-            </div>
+            </nav>
         <?php endif; ?>
 
     <?php endif; ?>
