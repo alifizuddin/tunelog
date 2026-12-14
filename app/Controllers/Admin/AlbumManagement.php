@@ -13,19 +13,30 @@ class AlbumManagement extends BaseController
 {
     public function index()
     {
-        $db = \Config\Database::connect();
+        $albumModel = new AlbumModel();
+        $search     = trim((string) $this->request->getGet('q'));
+        $perPage    = 15;
 
-        $albums = $db->table('albums')
+        $albumModel
             ->select('albums.*, artists.name AS artist_name')
             ->join('artists', 'artists.id = albums.artist_id')
-            ->orderBy('albums.created_at', 'DESC')
-            ->get()
-            ->getResultArray();
+            ->orderBy('albums.created_at', 'DESC');
+
+        if ($search !== '') {
+            $albumModel->groupStart()
+                ->like('albums.title', $search)
+                ->orLike('artists.name', $search)
+                ->orLike('albums.label', $search)
+                ->groupEnd();
+        }
 
         $data = [
-            'title' => 'Manage Albums | TuneLog',
+            'title'       => 'Manage Albums | TuneLog',
             'pageHeading' => 'MANAGE ALBUMS.',
-            'albums' => $albums,
+            'albums'      => $albumModel->paginate($perPage, 'default'),
+            'pager'       => $albumModel->pager,
+            'search'      => $search,
+            'total'       => $albumModel->pager ? $albumModel->pager->getTotal('default') : 0,
         ];
 
         return view('admin/albums/index', $data);

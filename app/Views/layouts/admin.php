@@ -71,9 +71,9 @@
             </header>
 
             <!-- Dynamic Page Content -->
-            <main class="admin-main" id="admin-main-content">
+            <div class="admin-main-content" id="admin-main-content">
                 <?= $this->renderSection('content') ?>
-            </main>
+            </div>
 
             <footer class="admin-footer">
                 TUNELOG ADMIN PANEL © <?= date('Y') ?>

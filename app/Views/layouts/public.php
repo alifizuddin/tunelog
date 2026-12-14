@@ -10,7 +10,24 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&amp;display=block" rel="stylesheet">
     <link rel="stylesheet" href="<?= base_url('assets/css/styles.css') ?>">
 
+    <?php
+        $metaDescription = trim((string) ($metaDescription ?? 'TuneLog is an independent music journal for album reviews, articles, and artist stories.'));
+        $metaType = $metaType ?? 'website';
+        $metaImage = $metaImage ?? null;
+
+        if (! empty($metaImage) && ! preg_match('#^https?://#i', (string) $metaImage)) {
+            $metaImage = base_url((string) $metaImage);
+        }
+    ?>
+
     <title><?= esc($title ?? 'TuneLog') ?></title>
+    <meta name="description" content="<?= esc($metaDescription) ?>">
+    <meta property="og:title" content="<?= esc($title ?? 'TuneLog') ?>">
+    <meta property="og:description" content="<?= esc($metaDescription) ?>">
+    <meta property="og:type" content="<?= esc($metaType) ?>">
+    <?php if (! empty($metaImage)): ?>
+        <meta property="og:image" content="<?= esc($metaImage) ?>">
+    <?php endif; ?>
 </head>
 
 <body>
@@ -23,14 +40,25 @@
                 TuneLog.
             </a>
 
-            <nav>
+            <?php
+                $uri = service('uri');
+                $path = trim($uri->getPath(), '/');
+                $isActive = static function (string $section) use ($path): bool {
+                    if ($section === '') {
+                        return $path === '' || $path === 'index.php';
+                    }
+
+                    return $path === $section || str_starts_with($path, $section . '/');
+                };
+            ?>
+            <nav aria-label="Primary navigation">
                 <ul class="nav-links">
-                    <li><a href="<?= base_url('/') ?>">Home</a></li>
-                    <li><a href="<?= base_url('reviews') ?>">Reviews</a></li>
-                    <li><a href="<?= base_url('articles') ?>">Articles</a></li>
-                    <li><a href="<?= base_url('artists') ?>">Artists</a></li>
-                    <li><a href="<?= base_url('albums') ?>">Albums</a></li>
-                    <li><a href="<?= base_url('about') ?>">About</a></li>
+                    <li><a href="<?= base_url('/') ?>" class="<?= $isActive('') ? 'is-active' : '' ?>"<?= $isActive('') ? ' aria-current="page"' : '' ?>>Home</a></li>
+                    <li><a href="<?= base_url('reviews') ?>" class="<?= $isActive('reviews') ? 'is-active' : '' ?>"<?= $isActive('reviews') ? ' aria-current="page"' : '' ?>>Reviews</a></li>
+                    <li><a href="<?= base_url('articles') ?>" class="<?= $isActive('articles') ? 'is-active' : '' ?>"<?= $isActive('articles') ? ' aria-current="page"' : '' ?>>Articles</a></li>
+                    <li><a href="<?= base_url('artists') ?>" class="<?= $isActive('artists') ? 'is-active' : '' ?>"<?= $isActive('artists') ? ' aria-current="page"' : '' ?>>Artists</a></li>
+                    <li><a href="<?= base_url('albums') ?>" class="<?= $isActive('albums') ? 'is-active' : '' ?>"<?= $isActive('albums') ? ' aria-current="page"' : '' ?>>Albums</a></li>
+                    <li><a href="<?= base_url('about') ?>" class="<?= $isActive('about') ? 'is-active' : '' ?>"<?= $isActive('about') ? ' aria-current="page"' : '' ?>>About</a></li>
                 </ul>
             </nav>
         </div>

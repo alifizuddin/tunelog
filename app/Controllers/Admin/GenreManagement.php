@@ -9,23 +9,33 @@ class GenreManagement extends BaseController
 {
     public function index()
     {
-        $db = \Config\Database::connect();
+        $genreModel = new GenreModel();
+        $search     = trim((string) $this->request->getGet('q'));
+        $perPage    = 15;
 
-        $genres = $db->table('genres')
+        $genreModel
             ->select('
                 genres.*,
                 COUNT(album_genres.album_id) AS album_count
             ')
             ->join('album_genres', 'album_genres.genre_id = genres.id', 'left')
             ->groupBy('genres.id')
-            ->orderBy('genres.name', 'ASC')
-            ->get()
-            ->getResultArray();
+            ->orderBy('genres.name', 'ASC');
+
+        if ($search !== '') {
+            $genreModel->groupStart()
+                ->like('genres.name', $search)
+                ->orLike('genres.slug', $search)
+                ->groupEnd();
+        }
 
         $data = [
-            'title' => 'Manage Genres | TuneLog',
+            'title'       => 'Manage Genres | TuneLog',
             'pageHeading' => 'MANAGE GENRES.',
-            'genres' => $genres,
+            'genres'      => $genreModel->paginate($perPage, 'default'),
+            'pager'       => $genreModel->pager,
+            'search'      => $search,
+            'total'       => $genreModel->pager ? $genreModel->pager->getTotal('default') : 0,
         ];
 
         return view('admin/genres/index', $data);

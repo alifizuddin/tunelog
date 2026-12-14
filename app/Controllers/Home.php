@@ -2,15 +2,18 @@
 
 namespace App\Controllers;
 
+use App\Models\ArticleModel;
 use App\Models\ReviewModel;
 
 class Home extends BaseController
 {
     protected $reviewModel;
+    protected $articleModel;
 
     public function __construct()
     {
         $this->reviewModel = new ReviewModel();
+        $this->articleModel = new ArticleModel();
     }
 
     public function index()
@@ -66,6 +69,23 @@ class Home extends BaseController
 
         $data['latestReviews'] = $latestReviewsQuery
             ->limit(3)
+            ->findAll();
+
+        $data['latestArticles'] = $this->articleModel
+            ->select([
+                'id',
+                'title',
+                'slug',
+                'category',
+                'excerpt',
+                'cover_image',
+                'content',
+                'published_at',
+            ])
+            ->where('status', 'published')
+            ->orderBy('published_at', 'DESC')
+            ->orderBy('created_at', 'DESC')
+            ->limit(2)
             ->findAll();
 
         return view('home/index', $data);

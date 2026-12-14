@@ -28,6 +28,25 @@
         </div>
     <?php endif; ?>
 
+    <form method="get" action="<?= base_url('admin/articles') ?>" class="admin-filter-bar">
+        <input
+            type="text"
+            name="q"
+            class="admin-filter-input"
+            placeholder="Search title or category..."
+            value="<?= esc($search ?? '') ?>"
+        >
+        <select name="status" class="admin-filter-select">
+            <option value="">ALL STATUSES</option>
+            <option value="published" <?= ($status ?? '') === 'published' ? 'selected' : '' ?>>PUBLISHED</option>
+            <option value="draft" <?= ($status ?? '') === 'draft' ? 'selected' : '' ?>>DRAFT</option>
+        </select>
+        <button type="submit" class="admin-primary-btn admin-filter-btn">SEARCH</button>
+        <?php if (($search ?? '') !== '' || ($status ?? '') !== ''): ?>
+            <a href="<?= base_url('admin/articles') ?>" class="admin-secondary-btn admin-filter-clear">CLEAR</a>
+        <?php endif; ?>
+    </form>
+
     <?php if (!empty($articles)): ?>
 
     <form action="<?= base_url('admin/articles/bulk-action') ?>" method="POST"
@@ -106,14 +125,20 @@
     </form>
 
     <div class="admin-record-count">
-        TOTAL ARTICLES: <?= count($articles) ?>
+        <?= esc((string) ($total ?? count($articles))) ?> article(s) found
     </div>
+
+    <?php if (isset($pager) && $pager->getPageCount() > 1): ?>
+        <div class="admin-pagination">
+            <?= $pager->links('default', 'default_full') ?>
+        </div>
+    <?php endif; ?>
 
     <?php else: ?>
 
         <div class="admin-empty-state">
-            <h2>NO ARTICLES YET.</h2>
-            <p>Start writing your first article.</p>
+            <h2><?= (($search ?? '') !== '' || ($status ?? '') !== '') ? 'NO MATCHING ARTICLES.' : 'NO ARTICLES YET.' ?></h2>
+            <p><?= (($search ?? '') !== '' || ($status ?? '') !== '') ? 'Try a different search or filter.' : 'Start writing your first article.' ?></p>
         </div>
 
     <?php endif; ?>
@@ -123,15 +148,33 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const thCb = document.getElementById('select-all-articles-th');
+    const barCb = document.getElementById('select-all-articles');
     const rowCbs = document.querySelectorAll('input[name="ids[]"]');
 
-    thCb.addEventListener('change', () => {
-        rowCbs.forEach(cb => cb.checked = thCb.checked);
-    });
+    const setChecked = (checked) => {
+        rowCbs.forEach(cb => cb.checked = checked);
+        if (thCb) thCb.checked = checked;
+        if (barCb) barCb.checked = checked;
+    };
+
+    if (thCb) {
+        thCb.addEventListener('change', () => {
+            setChecked(thCb.checked);
+        });
+    }
+
+    if (barCb) {
+        barCb.addEventListener('change', () => {
+            setChecked(barCb.checked);
+        });
+    }
 
     rowCbs.forEach(cb => {
         cb.addEventListener('change', () => {
-            thCb.checked = [...rowCbs].every(c => c.checked);
+            const checked = [...rowCbs].length > 0 && [...rowCbs].every(c => c.checked);
+
+            if (thCb) thCb.checked = checked;
+            if (barCb) barCb.checked = checked;
         });
     });
 });

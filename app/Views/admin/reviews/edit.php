@@ -87,9 +87,11 @@
                 <textarea
                     id="content"
                     name="content"
+                    class="rich-text-editor"
                     rows="15"
-                    required
-                ><?= esc(old('content', $review['content'])) ?></textarea>
+                    data-rich-editor="review"
+                ><?= esc((string) old('content', $review['content'] ?? '')) ?></textarea>
+                <small>Use the editor for formatting. Links, headings, lists, and quotes are supported.</small>
             </div>
 
             <div class="admin-form-group">
@@ -129,4 +131,9 @@
 
 </div>
 
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+    <script src="https://cdn.jsdelivr.net/npm/tinymce@6.8.2/tinymce.min.js" referrerpolicy="origin"></script>
+    <script src="<?= base_url('assets/js/rich-editor.js') ?>"></script>
 <?= $this->endSection() ?>

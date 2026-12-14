@@ -34,7 +34,7 @@ abstract class BaseController extends Controller
      *
      * @var list<string>
      */
-    protected $helpers = ['rating', 'duration'];
+    protected $helpers = ['rating', 'duration', 'rich_text'];
 
     /**
      * @param CLIRequest|IncomingRequest $request

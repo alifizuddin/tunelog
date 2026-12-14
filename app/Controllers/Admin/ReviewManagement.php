@@ -9,9 +9,12 @@ class ReviewManagement extends BaseController
 {
     public function index()
     {
-        $db = \Config\Database::connect();
+        $reviewModel = new ReviewModel();
+        $search      = trim((string) $this->request->getGet('q'));
+        $status      = trim((string) $this->request->getGet('status'));
+        $perPage     = 15;
 
-        $reviews = $db->table('reviews')
+        $reviewModel
             ->select('
                 reviews.*,
                 albums.title AS album_title,
@@ -20,14 +23,28 @@ class ReviewManagement extends BaseController
             ')
             ->join('albums', 'albums.id = reviews.album_id')
             ->join('artists', 'artists.id = albums.artist_id')
-            ->orderBy('reviews.created_at', 'DESC')
-            ->get()
-            ->getResultArray();
+            ->orderBy('reviews.created_at', 'DESC');
+
+        if ($search !== '') {
+            $reviewModel->groupStart()
+                ->like('albums.title', $search)
+                ->orLike('artists.name', $search)
+                ->orLike('reviews.headline', $search)
+                ->groupEnd();
+        }
+
+        if (in_array($status, ['draft', 'published'], true)) {
+            $reviewModel->where('reviews.status', $status);
+        }
 
         $data = [
-            'title' => 'Manage Reviews | TuneLog',
+            'title'       => 'Manage Reviews | TuneLog',
             'pageHeading' => 'MANAGE REVIEWS.',
-            'reviews' => $reviews,
+            'reviews'     => $reviewModel->paginate($perPage, 'default'),
+            'pager'       => $reviewModel->pager,
+            'search'      => $search,
+            'status'      => $status,
+            'total'       => $reviewModel->pager ? $reviewModel->pager->getTotal('default') : 0,
         ];
 
         return view('admin/reviews/index', $data);
@@ -88,13 +105,20 @@ public function store()
     }
 
     $status = $this->request->getPost('status');
+    $content = rich_text_sanitize((string) $this->request->getPost('content'));
+
+    if (! rich_text_has_content($content)) {
+        return redirect()->back()
+            ->withInput()
+            ->with('errors', ['content' => 'Review content is required.']);
+    }
 
     $reviewData = [
         'album_id' => $albumId,
         'admin_id' => session()->get('admin_id'),
         'rating' => $this->request->getPost('rating'),
         'headline' => trim($this->request->getPost('headline')) ?: null,
-        'content' => trim($this->request->getPost('content')),
+        'content' => $content,
         'status' => $status,
         'published_at' => $status === 'published'
             ? date('Y-m-d H:i:s')
@@ -171,14 +195,21 @@ public function update($id)
     }
 
     $status = $this->request->getPost('status');
+    $content = rich_text_sanitize((string) $this->request->getPost('content'));
+
+    if (! rich_text_has_content($content)) {
+        return redirect()->back()
+            ->withInput()
+            ->with('errors', ['content' => 'Review content is required.']);
+    }
 
     $reviewData = [
         'rating' => $this->request->getPost('rating'),
         'headline' => trim($this->request->getPost('headline')) ?: null,
-        'content' => trim($this->request->getPost('content')),
+        'content' => $content,
         'status' => $status,
         'published_at' => $status === 'published'
-            ? date('Y-m-d H:i:s')
+            ? ($review['published_at'] ?? date('Y-m-d H:i:s'))
             : null,
     ];
 

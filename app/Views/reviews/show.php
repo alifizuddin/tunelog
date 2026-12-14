@@ -91,8 +91,8 @@
             </div>
             <?php endif; ?>
 
-            <div class="review-body-content">
-                <?= nl2br(esc($review['content'])) ?>
+            <div class="review-body-content rich-text-content">
+                <?= render_rich_text((string) ($review['content'] ?? '')) ?>
             </div>
         </article>
 

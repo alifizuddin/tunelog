@@ -23,6 +23,20 @@
         </div>
     <?php endif; ?>
 
+    <form method="get" action="<?= base_url('admin/artists') ?>" class="admin-filter-bar">
+        <input
+            type="text"
+            name="q"
+            class="admin-filter-input"
+            placeholder="Search artist name..."
+            value="<?= esc($search ?? '') ?>"
+        >
+        <button type="submit" class="admin-primary-btn admin-filter-btn">SEARCH</button>
+        <?php if (($search ?? '') !== ''): ?>
+            <a href="<?= base_url('admin/artists') ?>" class="admin-secondary-btn admin-filter-clear">CLEAR</a>
+        <?php endif; ?>
+    </form>
+
     <?php if (!empty($artists)): ?>
 
     <form action="<?= base_url('admin/artists/bulk-action') ?>" method="POST"
@@ -100,14 +114,20 @@
     </form>
 
     <div class="admin-record-count">
-        TOTAL ARTISTS: <?= count($artists) ?>
+        <?= esc((string) ($total ?? count($artists))) ?> artist(s) found
     </div>
+
+    <?php if (isset($pager) && $pager->getPageCount() > 1): ?>
+        <div class="admin-pagination">
+            <?= $pager->links('default', 'default_full') ?>
+        </div>
+    <?php endif; ?>
 
     <?php else: ?>
 
         <div class="admin-empty-state">
-            <h3>NO ARTISTS YET.</h3>
-            <p>Add your first artist to get started.</p>
+            <h3><?= ($search ?? '') !== '' ? 'NO MATCHING ARTISTS.' : 'NO ARTISTS YET.' ?></h3>
+            <p><?= ($search ?? '') !== '' ? 'Try a different search term.' : 'Add your first artist to get started.' ?></p>
         </div>
 
     <?php endif; ?>
@@ -117,15 +137,32 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const thCb = document.getElementById('select-all-artists-th');
+    const barCb = document.getElementById('select-all-artists');
     const rowCbs = document.querySelectorAll('input[name="ids[]"]');
 
-    thCb.addEventListener('change', () => {
-        rowCbs.forEach(cb => cb.checked = thCb.checked);
-    });
+    const setChecked = (checked) => {
+        rowCbs.forEach(cb => cb.checked = checked);
+        if (thCb) thCb.checked = checked;
+        if (barCb) barCb.checked = checked;
+    };
+
+    if (thCb) {
+        thCb.addEventListener('change', () => {
+            setChecked(thCb.checked);
+        });
+    }
+
+    if (barCb) {
+        barCb.addEventListener('change', () => {
+            setChecked(barCb.checked);
+        });
+    }
 
     rowCbs.forEach(cb => {
         cb.addEventListener('change', () => {
-            thCb.checked = [...rowCbs].every(c => c.checked);
+            const checked = [...rowCbs].length > 0 && [...rowCbs].every(c => c.checked);
+            if (thCb) thCb.checked = checked;
+            if (barCb) barCb.checked = checked;
         });
     });
 });

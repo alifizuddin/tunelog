@@ -9,23 +9,30 @@ class ArtistManagement extends BaseController
 {
     public function index()
     {
-        $db = \Config\Database::connect();
+        $artistModel = new ArtistModel();
+        $search      = trim((string) $this->request->getGet('q'));
+        $perPage     = 15;
 
-        $artists = $db->table('artists')
+        $artistModel
             ->select('
                 artists.*,
                 COUNT(albums.id) AS album_count
             ')
             ->join('albums', 'albums.artist_id = artists.id', 'left')
             ->groupBy('artists.id')
-            ->orderBy('artists.name', 'ASC')
-            ->get()
-            ->getResultArray();
+            ->orderBy('artists.name', 'ASC');
+
+        if ($search !== '') {
+            $artistModel->like('artists.name', $search);
+        }
 
         $data = [
-            'title' => 'Manage Artists | TuneLog',
+            'title'       => 'Manage Artists | TuneLog',
             'pageHeading' => 'MANAGE ARTISTS.',
-            'artists' => $artists,
+            'artists'     => $artistModel->paginate($perPage, 'default'),
+            'pager'       => $artistModel->pager,
+            'search'      => $search,
+            'total'       => $artistModel->pager ? $artistModel->pager->getTotal('default') : 0,
         ];
 
         return view('admin/artists/index', $data);
