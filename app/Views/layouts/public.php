@@ -51,7 +51,22 @@
                     return $path === $section || str_starts_with($path, $section . '/');
                 };
             ?>
-            <nav aria-label="Primary navigation">
+            <button
+                type="button"
+                class="nav-toggle"
+                aria-expanded="false"
+                aria-controls="primary-nav"
+                data-nav-toggle
+            >
+                <span class="nav-toggle-box" aria-hidden="true">
+                    <span class="nav-toggle-line"></span>
+                    <span class="nav-toggle-line"></span>
+                    <span class="nav-toggle-line"></span>
+                </span>
+                <span class="nav-toggle-label">Menu</span>
+            </button>
+
+            <nav aria-label="Primary navigation" class="site-nav" id="primary-nav" data-nav-menu>
                 <ul class="nav-links">
                     <li><a href="<?= base_url('/') ?>" class="<?= $isActive('') ? 'is-active' : '' ?>"<?= $isActive('') ? ' aria-current="page"' : '' ?>>Home</a></li>
                     <li><a href="<?= base_url('reviews') ?>" class="<?= $isActive('reviews') ? 'is-active' : '' ?>"<?= $isActive('reviews') ? ' aria-current="page"' : '' ?>>Reviews</a></li>
