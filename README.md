@@ -1,69 +1,176 @@
-# CodeIgniter 4 Application Starter
+# TuneLog
 
-## What is CodeIgniter?
+> Music deserves more than a playlist.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+TuneLog is a personal editorial music publication for album reviews, music articles, and artist/album discovery. It is built as a single-author platform: visitors can browse published content freely, while an administrator manages the catalog and editorial content through a protected dashboard.
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+The project is built with CodeIgniter 4, MySQL, plain CSS, and vanilla JavaScript.
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+## Features
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+### Public site
 
-## Installation & updates
+- **Home** — editorial landing page with a featured review, latest reviews, and recent journal articles.
+- **Reviews** — archive of published album reviews and individual review pages.
+- **Articles** — archive of published articles and individual article pages.
+- **Albums** — album catalog with search/filter support and album detail pages.
+- **Artists** — artist archive and artist detail pages.
+- **About** — publication/about page.
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+### Admin dashboard
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+- Administrator authentication (single-admin workflow).
+- Dashboard overview.
+- CRUD management for **albums**, **artists**, **genres**, **reviews**, and **articles**.
+- Draft/published workflow for editorial content.
+- Bulk actions for managed content.
+- Spotify album search integration for populating album details during album creation/editing.
 
-## Setup
+## Tech stack
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+- **Backend:** PHP 8.2+, CodeIgniter 4
+- **Database:** MySQL
+- **Frontend:** HTML, plain CSS, vanilla JavaScript
+- **External API:** Spotify Web API (Client Credentials flow)
+- **Testing:** PHPUnit
 
-## Important Change with index.php
+## Screenshots
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+> Add screenshots to `docs/screenshots/` using the filenames below (or update the paths to match your files).
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+### Public pages
 
-**Please** read the user guide for a better explanation of how CI4 works!
+| Page | Screenshot |
+| --- | --- |
+| Home | ![Home page](docs/screenshots/home.png) |
+| Reviews archive | ![Reviews archive](docs/screenshots/reviews.png) |
+| Review detail | ![Review detail page](docs/screenshots/review-detail.png) |
+| Articles archive | ![Articles archive](docs/screenshots/articles.png) |
+| Article detail | ![Article detail page](docs/screenshots/article-detail.png) |
+| Albums archive | ![Albums archive](docs/screenshots/albums.png) |
+| Album detail | ![Album detail page](docs/screenshots/album-detail.png) |
+| Artists archive | ![Artists archive](docs/screenshots/artists.png) |
+| Artist detail | ![Artist detail page](docs/screenshots/artist-detail.png) |
+| About | ![About page](docs/screenshots/about.png) |
 
-## Repository Management
+### Admin pages
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+| Page | Screenshot |
+| --- | --- |
+| Admin login | ![Admin login](docs/screenshots/admin-login.png) |
+| Dashboard | ![Admin dashboard](docs/screenshots/admin-dashboard.png) |
+| Album management | ![Admin album management](docs/screenshots/admin-albums.png) |
+| Review management | ![Admin review management](docs/screenshots/admin-reviews.png) |
+| Article management | ![Admin article management](docs/screenshots/admin-articles.png) |
+| Artist management | ![Admin artist management](docs/screenshots/admin-artists.png) |
+| Genre management | ![Admin genre management](docs/screenshots/admin-genres.png) |
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+## Project structure
 
-## Server Requirements
+```text
+app/
+  Config/         App configuration and routes
+  Controllers/    Public and admin controllers
+  Database/       Migrations and seeders
+  Models/         Data models
+  Views/          Public/admin views and layouts
+public/
+  assets/         CSS and JavaScript
+  uploads/        Uploaded media
+tests/            PHPUnit tests
+```
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+## Getting started
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+### Requirements
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
+- PHP 8.2 or higher
+- Composer
+- MySQL
+- PHP extensions commonly required by CodeIgniter 4 (including `intl`, `mbstring`, and `json`; `mysqlnd` for MySQL)
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+### 1. Install dependencies
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+```bash
+composer install
+```
+
+### 2. Configure environment
+
+Copy the example environment file and update it for your local setup:
+
+```bash
+copy .env.example .env
+```
+
+Set at least the following values in `.env`:
+
+```env
+CI_ENVIRONMENT = development
+app.baseURL = 'http://localhost:8080/'
+
+database.default.hostname = localhost
+database.default.database = tunelog
+database.default.username = your_db_user
+database.default.password = your_db_password
+database.default.DBDriver = MySQLi
+database.default.port = 3306
+
+# Optional: enables Spotify album search in the admin album form
+SPOTIFY_CLIENT_ID =
+SPOTIFY_CLIENT_SECRET =
+```
+
+### 3. Create the database and run migrations
+
+Create the configured MySQL database, then run:
+
+```bash
+php spark migrate
+```
+
+### 4. (Optional) Seed sample data
+
+Seeders are available in `app/Database/Seeds/`. You can run them individually, for example:
+
+```bash
+php spark db:seed AdminSeeder
+php spark db:seed GenreSeeder
+php spark db:seed ArtistSeeder
+php spark db:seed AlbumSeeder
+php spark db:seed AlbumGenreSeeder
+php spark db:seed ReviewSeeder
+php spark db:seed ArticleSeeder
+```
+
+> **Note:** If you use `AdminSeeder`, review and change the seeded admin credentials before using the app outside a local development environment.
+
+### 5. Run the app
+
+```bash
+php spark serve
+```
+
+Then open `http://localhost:8080/`.
+
+## Spotify integration
+
+TuneLog can search Spotify when creating or editing albums in the admin area. The integration uses the Spotify Web API Client Credentials flow and can help populate album metadata such as title, artist, release date, artwork URL, and Spotify link.
+
+To enable it, add `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` to your `.env` file.
+
+## Testing
+
+Run the PHPUnit test suite with:
+
+```bash
+composer test
+```
+
+## Project status
+
+TuneLog is an active learning/portfolio project. Core publishing and catalog management flows are in place, with ongoing improvements planned around media handling, editor experience, API resilience, responsiveness, and deployment readiness.
+
+## License
+
+This repository includes the MIT license text in [`LICENSE`](LICENSE).

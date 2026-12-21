@@ -1062,7 +1062,41 @@ footer {
 
 @media (max-width: 560px) {
     .review-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .review-card {
+        box-shadow: 3px 3px 0 var(--black);
+    }
+
+    .review-card .album-artwork,
+    .review-card .album-artwork-image {
+        aspect-ratio: 16 / 10;
+    }
+
+    .review-card .album-artwork {
+        padding: 8px;
+        font-size: 16px;
+    }
+
+    .review-card-info {
+        padding: 12px;
+    }
+
+    .review-card-info h3 {
+        font-size: 16px;
+        line-height: 1.2;
+    }
+
+    .review-card-info p,
+    .review-card-info .content-label {
+        font-size: 11px;
+    }
+
+    .review-card-score {
+        font-size: 20px;
+        padding: 5px 10px;
     }
 }
 
@@ -1117,13 +1151,40 @@ footer {
 
 @media (max-width: 700px) {
     .home-section .review-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .home-section .review-card-info h3 {
+        font-size: 17px;
+    }
+
+    .home-section .review-card-info p {
+        font-size: 12px;
     }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 560px) {
     .home-section .review-grid {
         grid-template-columns: 1fr;
+    }
+
+    .home-section .album-artwork {
+        aspect-ratio: 16 / 10;
+        font-size: 18px;
+    }
+
+    .home-section .review-card-info {
+        padding: 16px;
+    }
+
+    .home-section .review-card-info h3 {
+        font-size: 19px;
+        line-height: 1.2;
+    }
+
+    .home-section .review-card-info p {
+        font-size: 13px;
     }
 }
 
@@ -1623,7 +1684,42 @@ footer {
 
 @media (max-width: 650px) {
     .article-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .article-card {
+        box-shadow: 3px 3px 0 var(--black);
+    }
+
+    .article-cover-image,
+    .article-placeholder {
+        aspect-ratio: 16 / 10;
+    }
+
+    .article-placeholder {
+        font-size: 16px;
+    }
+
+    .article-card-info {
+        padding: 12px;
+    }
+
+    .article-card-info h2 {
+        font-size: 17px;
+        line-height: 1.15;
+        letter-spacing: -0.4px;
+    }
+
+    .article-card-info > p {
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .article-read-time,
+    .article-date,
+    .article-read-cta {
+        font-size: 11px;
     }
 }
 /* =================================
@@ -2458,12 +2554,44 @@ footer {
 @media (max-width: 800px) {
     .album-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
     }
 }
 
-@media (max-width: 500px) {
+@media (max-width: 560px) {
     .album-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .album-card {
+        box-shadow: 3px 3px 0 var(--black);
+    }
+
+    .album-cover-image,
+    .album-placeholder {
+        aspect-ratio: 16 / 10;
+    }
+
+    .album-placeholder {
+        font-size: 16px;
+    }
+
+    .album-card-info {
+        padding: 12px;
+    }
+
+    .album-card-info h2 {
+        font-size: 17px;
+        line-height: 1.15;
+    }
+
+    .album-card-info p {
+        font-size: 13px;
+    }
+
+    .album-release-year {
+        font-size: 11px;
     }
 }
 /* =================================
@@ -3161,7 +3289,8 @@ footer {
 
 @media (max-width: 768px) {
     .artist-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
     }
 
     .artist-profile {
@@ -3170,6 +3299,39 @@ footer {
 
     .artist-profile-image {
         max-width: 300px;
+    }
+}
+
+@media (max-width: 560px) {
+    .artist-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .artist-card {
+        box-shadow: 3px 3px 0 var(--black);
+    }
+
+    .artist-card-image {
+        aspect-ratio: 16 / 10;
+    }
+
+    .artist-placeholder {
+        min-height: 0;
+        font-size: 16px;
+    }
+
+    .artist-card-info {
+        padding: 12px;
+    }
+
+    .artist-card-info h2 {
+        font-size: 17px;
+        line-height: 1.15;
+    }
+
+    .artist-card-info span {
+        font-size: 11px;
     }
 }
 
