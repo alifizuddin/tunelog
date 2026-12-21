@@ -57,9 +57,9 @@ The project is built with CodeIgniter 4, MySQL, plain CSS, and vanilla JavaScrip
 
 | Page               | Screenshot                                                       |
 | ------------------ | ---------------------------------------------------------------- |
-| Admin login        | ![Admin login](assets/images/admin-login.png)                    |
-| Dashboard          | ![Admin dashboard](assets/images/admin-dashboard.png)            |
-| Album management   | ![Admin album management](assets/images/admin-albums.png)        |
+| Admin login        | ![Admin login](docs/screenshots/admin-login.png)                 |
+| Dashboard          | ![Admin dashboard](docs/screenshots/admin-dashboard.png)         |
+| Album management   | ![Admin album management](docs/screenshots/admin-albums.png)     |
 | Review management  | ![Admin review management](docs/screenshots/admin-reviews.png)   |
 | Article management | ![Admin article management](docs/screenshots/admin-articles.png) |
 | Artist management  | ![Admin artist management](docs/screenshots/admin-artists.png)   |
