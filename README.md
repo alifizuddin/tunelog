@@ -47,7 +47,7 @@ The project is built with CodeIgniter 4, MySQL, plain CSS, and vanilla JavaScrip
 | Review detail    | ![Review detail page](docs/screenshots/review-detail.png)   |
 | Articles archive | ![Articles archive](docs/screenshots/articles.png)          |
 | Article detail   | ![Article detail page](docs/screenshots/article-detail.png) |
-| Albums archive   | ![Albums archive](assets/images/albums.png)                 |
+| Albums archive   | ![Albums archive](docs/screenshots/albums.png)              |
 | Album detail     | ![Album detail page](docs/screenshots/album-detail.png)     |
 | Artists archive  | ![Artists archive](docs/screenshots/artists.png)            |
 | Artist detail    | ![Artist detail page](docs/screenshots/artist-detail.png)   |
