@@ -40,30 +40,30 @@ The project is built with CodeIgniter 4, MySQL, plain CSS, and vanilla JavaScrip
 
 ### Public pages
 
-| Page | Screenshot |
-| --- | --- |
-| Home | ![Home page](docs/screenshots/home.png) |
-| Reviews archive | ![Reviews archive](docs/screenshots/reviews.png) |
-| Review detail | ![Review detail page](docs/screenshots/review-detail.png) |
-| Articles archive | ![Articles archive](docs/screenshots/articles.png) |
-| Article detail | ![Article detail page](docs/screenshots/article-detail.png) |
-| Albums archive | ![Albums archive](docs/screenshots/albums.png) |
-| Album detail | ![Album detail page](docs/screenshots/album-detail.png) |
-| Artists archive | ![Artists archive](docs/screenshots/artists.png) |
-| Artist detail | ![Artist detail page](docs/screenshots/artist-detail.png) |
-| About | ![About page](docs/screenshots/about.png) |
+| Page             | Screenshot                                                  |
+| ---------------- | ----------------------------------------------------------- |
+| Home             | ![Home page](docs/screenshots/home.png)                     |
+| Reviews archive  | ![Reviews archive](docs/screenshots/reviews.png)            |
+| Review detail    | ![Review detail page](docs/screenshots/review-detail.png)   |
+| Articles archive | ![Articles archive](docs/screenshots/articles.png)          |
+| Article detail   | ![Article detail page](docs/screenshots/article-detail.png) |
+| Albums archive   | ![Albums archive](assets/images/albums.png)                 |
+| Album detail     | ![Album detail page](docs/screenshots/album-detail.png)     |
+| Artists archive  | ![Artists archive](docs/screenshots/artists.png)            |
+| Artist detail    | ![Artist detail page](docs/screenshots/artist-detail.png)   |
+| About            | ![About page](docs/screenshots/about.png)                   |
 
 ### Admin pages
 
-| Page | Screenshot |
-| --- | --- |
-| Admin login | ![Admin login](docs/screenshots/admin-login.png) |
-| Dashboard | ![Admin dashboard](docs/screenshots/admin-dashboard.png) |
-| Album management | ![Admin album management](docs/screenshots/admin-albums.png) |
-| Review management | ![Admin review management](docs/screenshots/admin-reviews.png) |
+| Page               | Screenshot                                                       |
+| ------------------ | ---------------------------------------------------------------- |
+| Admin login        | ![Admin login](assets/images/admin-login.png)                    |
+| Dashboard          | ![Admin dashboard](assets/images/admin-dashboard.png)            |
+| Album management   | ![Admin album management](assets/images/admin-albums.png)        |
+| Review management  | ![Admin review management](docs/screenshots/admin-reviews.png)   |
 | Article management | ![Admin article management](docs/screenshots/admin-articles.png) |
-| Artist management | ![Admin artist management](docs/screenshots/admin-artists.png) |
-| Genre management | ![Admin genre management](docs/screenshots/admin-genres.png) |
+| Artist management  | ![Admin artist management](docs/screenshots/admin-artists.png)   |
+| Genre management   | ![Admin genre management](docs/screenshots/admin-genres.png)     |
 
 ## Project structure
 
